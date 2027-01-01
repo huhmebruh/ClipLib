@@ -264,16 +264,6 @@ const SUPABASE_URL = "https://ieiznykzxugsljtewgmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2DvK_4a6Gw6soB2a7hYO5A_9Y6nKK1G";
 const BUCKET = "media";
 
-if(
- SUPABASE_URL.includes("ВСТАВЬ_") ||
- SUPABASE_KEY.includes("ВСТАВЬ_") ||
- !SUPABASE_URL.startsWith("https://")
-){
- document.getElementById("authMessage").textContent =
-  "Сначала укажи Supabase URL и ключ в коде.";
- throw new Error("Supabase configuration missing");
-}
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // =====================================================
