@@ -4,540 +4,451 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClipLib — Cloud Media Library</title>
+<title>ClipLib</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
 :root {
-    --bg: #111;
-    --panel: #191919;
-    --panel2: #222;
-    --text: #eee;
-    --muted: #999;
-    --border: #333;
-    --accent: #aaa;
-    --hover: #303030;
-    --danger: #b94a4a;
+    --bg:#111;
+    --panel:#191919;
+    --panel2:#222;
+    --text:#eee;
+    --muted:#999;
+    --border:#383838;
+    --hover:#303030;
 }
 
 body.light {
-    --bg: #f2f2f2;
-    --panel: #fff;
-    --panel2: #eee;
-    --text: #171717;
-    --muted: #777;
-    --border: #ddd;
-    --accent: #555;
-    --hover: #e5e5e5;
-    --danger: #c33;
+    --bg:#f4f4f4;
+    --panel:#fff;
+    --panel2:#eee;
+    --text:#171717;
+    --muted:#777;
+    --border:#ddd;
+    --hover:#e6e6e6;
 }
+
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Times New Roman", serif;
-    min-height: 100vh;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Times New Roman",serif;
+    min-height:100vh;
 }
 
-button, input, select {
-    font-family: inherit;
-    font-size: 16px;
-}
-
-button {
-    cursor: pointer;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* AUTH */
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.hidden { display:none!important; }
 
 .auth-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
 }
 
 .auth-box {
-    width: 100%;
-    max-width: 390px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 35px;
-    border-radius: 12px;
+    width:100%;
+    max-width:390px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:35px;
 }
 
 .logo {
-    font-size: 34px;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
+    font-size:34px;
+    margin-bottom:5px;
 }
 
 .subtitle {
-    color: var(--muted);
-    margin-bottom: 25px;
+    color:var(--muted);
+    margin-bottom:25px;
 }
 
 .auth-box input {
-    width: 100%;
-    padding: 13px;
-    margin: 7px 0;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 5px;
+    width:100%;
+    padding:13px;
+    margin:7px 0;
+    color:var(--text);
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:5px;
 }
 
 .auth-box button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    border: 1px solid var(--border);
-    background: var(--text);
-    color: var(--bg);
-    border-radius: 5px;
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:1px solid var(--border);
+    background:var(--text);
+    color:var(--bg);
+    border-radius:5px;
+}
+
+.auth-box button:disabled {
+    opacity:.5;
+    cursor:wait;
 }
 
 .auth-switch {
-    margin-top: 17px;
-    text-align: center;
-    color: var(--muted);
-    cursor: pointer;
+    margin-top:17px;
+    text-align:center;
+    color:var(--muted);
+    cursor:pointer;
 }
 
-/* APP */
+.auth-message {
+    margin-top:15px;
+    overflow-wrap:anywhere;
+}
 
 .app {
-    display: flex;
-    min-height: 100vh;
+    display:flex;
+    min-height:100vh;
 }
 
 .sidebar {
-    width: 250px;
-    min-width: 250px;
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    padding: 20px 14px;
-    display: flex;
-    flex-direction: column;
+    width:240px;
+    min-width:240px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:20px 12px;
+    display:flex;
+    flex-direction:column;
 }
 
 .sidebar-logo {
-    font-size: 27px;
-    padding: 8px 10px 25px;
+    font-size:28px;
+    padding:8px 10px 25px;
 }
 
 .nav-button {
-    display: flex;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    color: var(--text);
-    padding: 12px;
-    margin: 3px 0;
-    border-radius: 6px;
+    width:100%;
+    display:block;
+    text-align:left;
+    background:transparent;
+    border:0;
+    color:var(--text);
+    padding:12px;
+    margin:3px 0;
+    border-radius:6px;
 }
 
 .nav-button:hover,
 .nav-button.active {
-    background: var(--hover);
+    background:var(--hover);
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-}
+.sidebar-bottom { margin-top:auto; }
 
 .main {
-    flex: 1;
-    min-width: 0;
-    padding: 25px;
+    flex:1;
+    min-width:0;
+    padding:25px;
 }
 
 .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
 }
 
 .topbar h1 {
-    font-size: 30px;
-    font-weight: normal;
-    margin: 0;
+    font-size:30px;
+    font-weight:normal;
+    margin:0;
 }
 
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
 }
 
 .btn {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 5px;
-    padding: 9px 13px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:5px;
+    padding:9px 13px;
 }
 
-.btn:hover {
-    background: var(--hover);
-}
+.btn:hover { background:var(--hover); }
 
 .btn.primary {
-    background: var(--text);
-    color: var(--bg);
+    background:var(--text);
+    color:var(--bg);
 }
 
-.btn.danger {
-    color: #ff7777;
-}
-
-/* BREADCRUMBS */
+.btn:disabled { opacity:.5; }
 
 .breadcrumbs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    color: var(--muted);
-    margin-bottom: 20px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    color:var(--muted);
+    margin-bottom:20px;
 }
 
-.breadcrumbs span {
-    cursor: pointer;
-}
-
-.breadcrumbs span:hover {
-    color: var(--text);
-}
-
-/* FILE GRID */
+.breadcrumbs span { cursor:pointer; }
+.breadcrumbs span:hover { color:var(--text); }
 
 .section-title {
-    font-size: 20px;
-    font-weight: normal;
-    margin: 25px 0 14px;
+    font-size:20px;
+    font-weight:normal;
+    margin:25px 0 14px;
 }
 
 .file-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 14px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
+    gap:14px;
 }
 
 .file-card {
-    position: relative;
-    min-width: 0;
-    overflow: hidden;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    transition: .15s;
+    min-width:0;
+    overflow:hidden;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    transition:.15s;
 }
 
 .file-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    border-color:var(--muted);
+    transform:translateY(-2px);
 }
 
-.file-card.dragging {
-    opacity: .35;
-}
+.file-card.dragging,
+.folder-card.dragging { opacity:.35; }
 
-.file-card.drag-over {
-    outline: 2px dashed var(--accent);
-    background: var(--hover);
+.drag-over {
+    outline:2px dashed var(--muted)!important;
+    background:var(--hover)!important;
 }
 
 .preview {
-    width: 100%;
-    height: 125px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--panel2);
-    overflow: hidden;
-    cursor: pointer;
+    width:100%;
+    height:125px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--panel2);
+    overflow:hidden;
+    cursor:pointer;
 }
 
 .preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width:100%;
+    height:100%;
+    object-fit:cover;
 }
 
-.preview video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+.file-icon { font-size:43px; }
 
-.preview .file-icon {
-    font-size: 43px;
-}
-
-.file-info {
-    padding: 11px;
-}
+.file-info { padding:11px; }
 
 .file-name {
-    font-size: 16px;
-    overflow-wrap: anywhere;
-    margin-bottom: 5px;
+    font-size:16px;
+    overflow-wrap:anywhere;
+    margin-bottom:5px;
 }
 
 .file-size {
-    color: var(--muted);
-    font-size: 13px;
+    color:var(--muted);
+    font-size:13px;
 }
 
 .file-actions {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    padding: 0 10px 10px;
+    display:flex;
+    gap:5px;
+    padding:0 10px 10px;
 }
 
 .file-actions button {
-    flex: 1;
-    min-width: 32px;
-    padding: 6px;
-    font-size: 13px;
-    background: var(--panel2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    flex:1;
+    padding:6px;
+    font-size:13px;
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:4px;
 }
-
-/* FOLDERS */
 
 .folder-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    cursor: pointer;
-    min-width: 0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:7px;
+    cursor:pointer;
+    min-width:0;
 }
 
-.folder-card:hover {
-    background: var(--hover);
-}
+.folder-card:hover { background:var(--hover); }
 
-.folder-card.dragging {
-    opacity: .35;
-}
-
-.folder-card.drag-over {
-    outline: 2px dashed var(--accent);
-    background: var(--hover);
-}
-
-.folder-icon {
-    font-size: 26px;
-}
+.folder-icon { font-size:26px; }
 
 .folder-name {
-    overflow-wrap: anywhere;
+    overflow-wrap:anywhere;
+    flex:1;
 }
 
-/* PLAYER */
+.drop-zone {
+    border:2px dashed var(--border);
+    border-radius:9px;
+    padding:30px;
+    text-align:center;
+    color:var(--muted);
+    margin:20px 0;
+}
+
+.drop-zone.drag-over {
+    border-color:var(--text);
+    background:var(--hover);
+    color:var(--text);
+}
 
 .player {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 16px;
-    margin-bottom: 25px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:16px;
+    margin-bottom:25px;
 }
 
 .player-title {
-    font-size: 20px;
-    margin-bottom: 12px;
-    overflow-wrap: anywhere;
+    font-size:20px;
+    margin-bottom:12px;
+    overflow-wrap:anywhere;
 }
 
 .player video {
-    width: 100%;
-    max-height: 480px;
-    background: black;
-    border-radius: 6px;
+    width:100%;
+    max-height:480px;
+    background:#000;
 }
 
-.player audio {
-    width: 100%;
-}
+.player audio { width:100%; }
 
 .player-controls {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 12px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-top:12px;
 }
 
 .player-controls button,
 .player-controls select {
-    background: var(--panel2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 8px;
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:5px;
+    padding:8px;
 }
 
-.player-controls input[type=range] {
-    accent-color: var(--accent);
-}
+.player-controls input { accent-color:var(--muted); }
 
-.player-progress {
-    width: 100%;
-}
+.player-progress { width:100%; }
 
-.player-time {
-    color: var(--muted);
-}
-
-/* DROP ZONE */
-
-.drop-zone {
-    border: 2px dashed var(--border);
-    border-radius: 9px;
-    padding: 35px;
-    text-align: center;
-    color: var(--muted);
-    margin: 20px 0;
-    transition: .15s;
-}
-
-.drop-zone.drag-over {
-    border-color: var(--text);
-    background: var(--hover);
-    color: var(--text);
-}
-
-/* MODAL */
+.player-time { color:var(--muted); }
 
 .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 20;
+    position:fixed;
+    inset:0;
+    background:#000b;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:20;
 }
 
 .modal-content {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 20px;
-    border-radius: 9px;
-    width: 100%;
-    max-width: 650px;
-    max-height: 90vh;
-    overflow: auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:20px;
+    border-radius:9px;
+    width:100%;
+    max-width:700px;
+    max-height:90vh;
+    overflow:auto;
 }
 
 .modal-content img,
 .modal-content video {
-    max-width: 100%;
-    max-height: 65vh;
+    max-width:100%;
+    max-height:65vh;
 }
-
-.modal-content input {
-    width: 100%;
-    padding: 11px;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    margin: 10px 0;
-}
-
-.close-modal {
-    float: right;
-}
-
-/* STATUS */
 
 .status {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 12px 17px;
-    border-radius: 7px;
-    z-index: 50;
-    max-width: 90vw;
-    box-shadow: 0 4px 20px #0003;
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:12px 17px;
+    border-radius:7px;
+    z-index:50;
+    max-width:90vw;
+    box-shadow:0 4px 20px #0003;
 }
 
 .progress-wrap {
-    height: 5px;
-    background: var(--panel2);
-    margin-top: 10px;
-    overflow: hidden;
+    height:5px;
+    background:var(--panel2);
+    margin-top:10px;
+    overflow:hidden;
 }
 
 .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--text);
+    height:100%;
+    width:0%;
+    background:var(--text);
 }
 
 .empty {
-    color: var(--muted);
-    padding: 25px 5px;
+    color:var(--muted);
+    padding:20px 5px;
 }
 
 @media(max-width:700px) {
     .sidebar {
-        width: 65px;
-        min-width: 65px;
-        padding: 10px 5px;
+        width:65px;
+        min-width:65px;
+        padding:10px 5px;
     }
 
     .sidebar-logo {
-        font-size: 0;
+        font-size:0;
     }
 
     .sidebar-logo:after {
-        content: "CL";
-        font-size: 20px;
+        content:"CL";
+        font-size:20px;
     }
 
     .nav-button {
-        justify-content: center;
-        font-size: 0;
+        text-align:center;
+        font-size:12px;
+        padding:10px 3px;
     }
 
-    .nav-button::first-letter {
-        font-size: 20px;
-    }
-
-    .main {
-        padding: 15px;
-    }
+    .main { padding:15px; }
 
     .file-grid {
-        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
     }
 }
 </style>
@@ -545,14 +456,16 @@ button {
 
 <body>
 
-<!-- AUTH -->
+<!-- AUTHENTICATION -->
+
 <div id="authScreen" class="auth-screen">
     <div class="auth-box">
         <div class="logo">ClipLib</div>
         <div class="subtitle">Your personal media cloud</div>
 
-        <input id="authEmail" type="email" placeholder="Email">
-        <input id="authPassword" type="password" placeholder="Пароль">
+        <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
+
+        <input id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password">
 
         <button id="authButton" onclick="authenticate()">Войти</button>
 
@@ -560,43 +473,40 @@ button {
             Нет аккаунта? Создать
         </div>
 
-        <p id="authMessage"></p>
+        <div id="authMessage" class="auth-message"></div>
     </div>
 </div>
 
 <!-- APPLICATION -->
+
 <div id="app" class="app hidden">
 
     <aside class="sidebar">
         <div class="sidebar-logo">ClipLib</div>
 
-        <button class="nav-button active" onclick="setCategory('all')">
+        <button class="nav-button active" data-category="all" onclick="setCategory('all')">
             ◫ Все файлы
         </button>
 
-        <button class="nav-button" onclick="setCategory('image')">
+        <button class="nav-button" data-category="image" onclick="setCategory('image')">
             ▧ Изображения
         </button>
 
-        <button class="nav-button" onclick="setCategory('video')">
+        <button class="nav-button" data-category="video" onclick="setCategory('video')">
             ▷ Видео
         </button>
 
-        <button class="nav-button" onclick="setCategory('audio')">
+        <button class="nav-button" data-category="audio" onclick="setCategory('audio')">
             ♪ Аудио
         </button>
 
-        <button class="nav-button" onclick="setCategory('folders')">
+        <button class="nav-button" data-category="folders" onclick="setCategory('folders')">
             ▣ Папки
         </button>
 
         <div class="sidebar-bottom">
-            <button class="nav-button" onclick="toggleTheme()">
-                ◐ Тема
-            </button>
-            <button class="nav-button" onclick="logout()">
-                ↪ Выйти
-            </button>
+            <button class="nav-button" onclick="toggleTheme()">◐ Тема</button>
+            <button class="nav-button" onclick="logout()">↪ Выйти</button>
         </div>
     </aside>
 
@@ -619,7 +529,6 @@ button {
             multiple
             accept="image/*,video/*,audio/*"
             hidden
-            onchange="uploadFiles(this.files)"
         >
 
         <div id="breadcrumbs" class="breadcrumbs"></div>
@@ -627,9 +536,9 @@ button {
         <div id="playerContainer"></div>
 
         <div id="dropZone" class="drop-zone">
-            Перетащи сюда фотографии, видео или аудио для загрузки
+            Перетащи сюда фотографии, видео или аудио для загрузки.
             <br>
-            <small>Также можно перетаскивать файлы и папки между каталогами</small>
+            <small>Для перемещения файлов перетащи их на нужную папку.</small>
         </div>
 
         <div id="folderSection">
@@ -649,10 +558,9 @@ button {
     </main>
 </div>
 
-<!-- MODAL -->
-<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+<div id="modal" class="modal hidden">
     <div class="modal-content">
-        <button class="btn close-modal" onclick="closeModal()">Закрыть</button>
+        <button class="btn" onclick="closeModal()">Закрыть</button>
         <div id="modalBody"></div>
     </div>
 </div>
@@ -660,22 +568,39 @@ button {
 <div id="status" class="status hidden"></div>
 
 <script>
-/* =========================================
+"use strict";
+
+/* ==========================================
    CONFIGURATION
-========================================= */
+========================================== */
 
-const SUPABASE_URL = "https://ieiznykzxugsljtewgmf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_2DvK_4a6Gw6soB2a7hYO5A_9Y6nKK1G";
-
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
 const BUCKET = "media";
 
-const { createClient } = supabase;
+if (
+    SUPABASE_URL.includes("YOUR_SUPABASE") ||
+    SUPABASE_KEY.includes("YOUR_SUPABASE")
+) {
+    document.getElementById("authMessage").textContent =
+        "Сначала укажи SUPABASE_URL и SUPABASE_KEY в коде.";
+}
 
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
 
-/* =========================================
+/* ==========================================
    STATE
-========================================= */
+========================================== */
 
 let currentUser = null;
 let currentCategory = "all";
@@ -687,38 +612,61 @@ let assets = [];
 let draggedItem = null;
 let authMode = "login";
 let activePlayer = null;
+let authBusy = false;
 
-/* =========================================
-   HELPERS
-========================================= */
+/* ==========================================
+   GENERAL HELPERS
+========================================== */
 
 function notify(message) {
     const box = document.getElementById("status");
+
     box.textContent = message;
     box.classList.remove("hidden");
 
-    clearTimeout(box.timer);
+    clearTimeout(box._timer);
 
-    box.timer = setTimeout(() => {
+    box._timer = setTimeout(() => {
         box.classList.add("hidden");
-    }, 3500);
+    }, 4000);
 }
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
     })[char]);
 }
 
+function withTimeout(promise, ms, message) {
+    let timer;
+
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            reject(new Error(message));
+        }, ms);
+    });
+
+    return Promise.race([promise, timeout]).finally(() => {
+        clearTimeout(timer);
+    });
+}
+
 function formatSize(bytes) {
+    bytes = Number(bytes || 0);
+
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + " KB";
     if (bytes < 1024 ** 3) return (bytes / 1024 ** 2).toFixed(1) + " MB";
+
     return (bytes / 1024 ** 3).toFixed(2) + " GB";
+}
+
+function safeName(name) {
+    return name.replace(/[\/\\]/g, "_").replace(/\s+/g, "_");
 }
 
 function extension(name) {
@@ -747,25 +695,26 @@ function detectType(file) {
     return null;
 }
 
-function safeName(name) {
-    return name.replace(/[\/\\]/g, "_").replace(/\s+/g, "_");
+function getFolder(id) {
+    return folders.find(folder => folder.id === id);
 }
 
-function makePath(fileName) {
-    return `${currentUser.id}/${crypto.randomUUID()}_${safeName(fileName)}`;
+function getAsset(id) {
+    return assets.find(asset => asset.id === id);
 }
 
 function getAssetUrl(path) {
     return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-function getFolder(id) {
-    return folders.find(f => f.id === id);
+function makePath(filename) {
+    return currentUser.id + "/" +
+        crypto.randomUUID() + "_" + safeName(filename);
 }
 
-/* =========================================
+/* ==========================================
    AUTHENTICATION
-========================================= */
+========================================== */
 
 function toggleAuth() {
     authMode = authMode === "login" ? "signup" : "login";
@@ -778,19 +727,19 @@ function toggleAuth() {
             ? "Нет аккаунта? Создать"
             : "Уже есть аккаунт? Войти";
 
+    document.getElementById("authPassword").autocomplete =
+        authMode === "login" ? "current-password" : "new-password";
+
     document.getElementById("authMessage").textContent = "";
 }
 
-
 async function authenticate() {
-    const email = document
-        .getElementById("authEmail")
-        .value.trim()
-        .toLowerCase();
+    if (authBusy) return;
 
-    const password = document
-        .getElementById("authPassword")
-        .value;
+    const email = document.getElementById("authEmail")
+        .value.trim().toLowerCase();
+
+    const password = document.getElementById("authPassword").value;
 
     const message = document.getElementById("authMessage");
     const button = document.getElementById("authButton");
@@ -800,46 +749,56 @@ async function authenticate() {
         return;
     }
 
+    if (password.length < 6) {
+        message.textContent = "Пароль должен содержать минимум 6 символов.";
+        return;
+    }
+
+    authBusy = true;
     button.disabled = true;
     message.textContent = "Подождите...";
 
     try {
-        const request = authMode === "signup"
-            ? db.auth.signUp({
-                email,
-                password,
-                options: {
-                    emailRedirectTo:
-                        location.origin + location.pathname
-                }
-            })
-            : db.auth.signInWithPassword({
-                email,
-                password
-            });
+        let result;
 
-        const timeout = new Promise((_, reject) => {
-            setTimeout(() => {
-                reject(new Error(
-                    "Превышено время ожидания Supabase. Проверь подключение."
-                ));
-            }, 15000);
-        });
+        if (authMode === "signup") {
+            result = await withTimeout(
+                db.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        emailRedirectTo:
+                            location.origin + location.pathname
+                    }
+                }),
+                20000,
+                "Supabase не ответил за 20 секунд."
+            );
 
-        const result = await Promise.race([request, timeout]);
+            if (result.error) throw result.error;
 
-        if (result.error) {
-            throw result.error;
-        }
+            if (!result.data.session) {
+                message.textContent =
+                    "Аккаунт создан. Проверь почту и подтверди адрес, затем войди.";
 
-        if (authMode === "signup" && !result.data.session) {
-            message.textContent =
-                "Аккаунт создан. Подтверди электронную почту.";
-            return;
-        }
+                return;
+            }
 
-        if (!result.data.session) {
-            throw new Error("Supabase не вернул сессию.");
+        } else {
+            result = await withTimeout(
+                db.auth.signInWithPassword({
+                    email,
+                    password
+                }),
+                20000,
+                "Supabase не ответил за 20 секунд. Проверь соединение."
+            );
+
+            if (result.error) throw result.error;
+
+            if (!result.data.session) {
+                throw new Error("Supabase не вернул сессию.");
+            }
         }
 
         currentUser = result.data.user;
@@ -847,48 +806,89 @@ async function authenticate() {
         await initializeApp();
 
     } catch (error) {
-        console.error("ClipLib authentication error:", error);
+        console.error("Authentication error:", error);
 
         message.textContent =
             "Ошибка: " + (error.message || "Неизвестная ошибка");
 
     } finally {
+        authBusy = false;
         button.disabled = false;
     }
 }
 
 async function logout() {
-    await db.auth.signOut();
+    try {
+        await db.auth.signOut();
+    } catch (error) {
+        console.error(error);
+    }
+
     currentUser = null;
+    folders = [];
+    assets = [];
+
+    if (activePlayer) {
+        activePlayer.pause();
+        activePlayer = null;
+    }
 
     document.getElementById("app").classList.add("hidden");
     document.getElementById("authScreen").classList.remove("hidden");
 }
 
 async function checkSession() {
-    const { data, error } = await db.auth.getSession();
+    try {
+        const result = await withTimeout(
+            db.auth.getSession(),
+            15000,
+            "Не удалось подключиться к Supabase."
+        );
 
-    if (error) {
-        console.error(error);
-        return;
-    }
+        if (result.error) throw result.error;
 
-    if (data.session) {
-        currentUser = data.session.user;
-        await initializeApp();
+        if (result.data.session) {
+            currentUser = result.data.session.user;
+            await initializeApp();
+        }
+
+    } catch (error) {
+        console.error("Session error:", error);
+
+        document.getElementById("authMessage").textContent =
+            "Не удалось проверить сессию: " + error.message;
     }
 }
 
-/* =========================================
-   INITIALIZATION
-========================================= */
+/* ==========================================
+   APP INITIALIZATION
+========================================== */
 
 async function initializeApp() {
-    document.getElementById("authScreen").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
+    if (!currentUser) {
+        throw new Error("Пользователь не авторизован.");
+    }
 
-    await loadData();
-    render();
+    try {
+        await withTimeout(
+            loadData(),
+            20000,
+            "Не удалось загрузить данные хранилища."
+        );
+
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+
+        render();
+
+    } catch (error) {
+        console.error("Initialization error:", error);
+
+        document.getElementById("authMessage").textContent =
+            "Вход выполнен, но данные не загрузились: " + error.message;
+
+        notify("Ошибка загрузки хранилища");
+    }
 }
 
 async function loadData() {
@@ -904,56 +904,59 @@ async function loadData() {
             .order("created_at", { ascending: false })
     ]);
 
-    if (folderResult.error) {
-        console.error(folderResult.error);
-        notify("Ошибка загрузки папок");
-        return;
-    }
-
-    if (assetResult.error) {
-        console.error(assetResult.error);
-        notify("Ошибка загрузки файлов");
-        return;
-    }
+    if (folderResult.error) throw folderResult.error;
+    if (assetResult.error) throw assetResult.error;
 
     folders = folderResult.data || [];
     assets = assetResult.data || [];
 }
 
-/* =========================================
+async function refresh() {
+    await loadData();
+    render();
+}
+
+/* ==========================================
    NAVIGATION
-========================================= */
+========================================== */
 
 function setCategory(category) {
     currentCategory = category;
     currentFolder = null;
 
     const titles = {
-        all: "Все файлы",
-        image: "Изображения",
-        video: "Видео",
-        audio: "Аудио",
-        folders: "Папки"
+        all:"Все файлы",
+        image:"Изображения",
+        video:"Видео",
+        audio:"Аудио",
+        folders:"Папки"
     };
 
     document.getElementById("pageTitle").textContent = titles[category];
+
+    document.querySelectorAll(".nav-button[data-category]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.category === category
+        );
+    });
 
     render();
 }
 
 function openFolder(id) {
-    currentFolder = id;
-
     const folder = getFolder(id);
+    if (!folder) return;
 
-    if (folder) {
-        currentCategory = folder.category;
-    }
+    currentFolder = id;
+    currentCategory = folder.category;
+
+    document.getElementById("pageTitle").textContent = folder.name;
 
     render();
 }
 
-function getBreadcrumbs() {
+function renderBreadcrumbs() {
     const root = document.getElementById("breadcrumbs");
     root.innerHTML = "";
 
@@ -967,14 +970,15 @@ function getBreadcrumbs() {
         folder = getFolder(folder.parent_id);
     }
 
-    const rootItem = document.createElement("span");
-    rootItem.textContent = "Главная";
-    rootItem.onclick = () => {
+    const home = document.createElement("span");
+    home.textContent = "Главная";
+
+    home.onclick = () => {
         currentFolder = null;
         render();
     };
 
-    root.appendChild(rootItem);
+    root.appendChild(home);
 
     chain.forEach(item => {
         const separator = document.createElement("span");
@@ -993,9 +997,9 @@ function getBreadcrumbs() {
     });
 }
 
-/* =========================================
-   FOLDER MANAGEMENT
-========================================= */
+/* ==========================================
+   FOLDERS
+========================================== */
 
 async function createFolder() {
     const name = prompt("Название папки:");
@@ -1004,25 +1008,24 @@ async function createFolder() {
 
     let category = currentCategory;
 
-    if (!["audio", "video", "image"].includes(category)) {
+    if (!["image","video","audio"].includes(category)) {
         category = "image";
     }
 
-    const { error } = await db.from("folders").insert({
-        user_id: currentUser.id,
-        name: name.trim(),
-        parent_id: currentFolder,
+    const result = await db.from("folders").insert({
+        user_id:currentUser.id,
+        name:name.trim(),
+        parent_id:currentFolder,
         category
     });
 
-    if (error) {
-        console.error(error);
-        notify("Не удалось создать папку");
+    if (result.error) {
+        console.error(result.error);
+        notify("Ошибка создания папки: " + result.error.message);
         return;
     }
 
     await refresh();
-    notify("Папка создана");
 }
 
 async function renameFolder(id) {
@@ -1034,12 +1037,12 @@ async function renameFolder(id) {
     if (!name || !name.trim()) return;
 
     const { error } = await db.from("folders")
-        .update({ name: name.trim() })
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
+        .update({name:name.trim()})
+        .eq("id",id)
+        .eq("user_id",currentUser.id);
 
     if (error) {
-        notify("Ошибка переименования");
+        notify(error.message);
         return;
     }
 
@@ -1047,11 +1050,12 @@ async function renameFolder(id) {
 }
 
 function collectFolderIds(id) {
-    const result = [id];
+    let result = [id];
 
-    folders
-        .filter(f => f.parent_id === id)
-        .forEach(f => result.push(...collectFolderIds(f.id)));
+    folders.filter(folder => folder.parent_id === id)
+        .forEach(folder => {
+            result = result.concat(collectFolderIds(folder.id));
+        });
 
     return result;
 }
@@ -1060,26 +1064,24 @@ async function deleteFolder(id) {
     const folder = getFolder(id);
     if (!folder) return;
 
-    if (!confirm(`Удалить папку «${folder.name}» и всё её содержимое?`)) {
+    if (!confirm("Удалить папку «" + folder.name + "» со всем содержимым?")) {
         return;
     }
 
     const ids = collectFolderIds(id);
+    const related = assets.filter(asset => ids.includes(asset.folder_id));
 
-    const relatedAssets = assets.filter(a => ids.includes(a.folder_id));
-
-    for (const asset of relatedAssets) {
+    for (const asset of related) {
         await deleteAssetData(asset);
     }
 
     const { error } = await db.from("folders")
         .delete()
-        .eq("user_id", currentUser.id)
-        .in("id", ids);
+        .eq("user_id",currentUser.id)
+        .in("id",ids);
 
     if (error) {
-        console.error(error);
-        notify("Ошибка удаления папки");
+        notify("Ошибка удаления папки: " + error.message);
         return;
     }
 
@@ -1088,155 +1090,41 @@ async function deleteFolder(id) {
     await refresh();
 }
 
-/* =========================================
-   FILE UPLOAD
-========================================= */
-
-async function uploadFiles(fileList) {
-    const files = Array.from(fileList || []);
-
-    if (!files.length) return;
-
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const type = detectType(file);
-
-        if (!type) {
-            notify(`Формат не поддерживается: ${file.name}`);
-            continue;
-        }
-
-        try {
-            notify(`Загрузка: ${file.name}`);
-
-            const originalPath = makePath(file.name);
-
-            const { error: uploadError } = await db.storage
-                .from(BUCKET)
-                .upload(originalPath, file, {
-                    cacheControl: "3600",
-                    upsert: false,
-                    contentType: file.type || undefined
-                });
-
-            if (uploadError) throw uploadError;
-
-            let previewPath = null;
-
-            try {
-                const previewBlob = await createPreview(file, type);
-
-                if (previewBlob) {
-                    previewPath =
-                        `${currentUser.id}/previews/${crypto.randomUUID()}.jpg`;
-
-                    const { error: previewError } = await db.storage
-                        .from(BUCKET)
-                        .upload(previewPath, previewBlob, {
-                            cacheControl: "3600",
-                            contentType: "image/jpeg",
-                            upsert: false
-                        });
-
-                    if (previewError) {
-                        console.warn("Preview upload error:", previewError);
-                        previewPath = null;
-                    }
-                }
-            } catch (previewError) {
-                console.warn("Preview generation failed:", previewError);
-            }
-
-            const { error: dbError } = await db.from("assets").insert({
-                user_id: currentUser.id,
-                name: file.name,
-                file_path: originalPath,
-                thumbnail_path: previewPath,
-                folder_id: currentFolder,
-                type,
-                mime_type: file.type || "",
-                size: file.size
-            });
-
-            if (dbError) {
-                await db.storage.from(BUCKET).remove([originalPath]);
-
-                if (previewPath) {
-                    await db.storage.from(BUCKET).remove([previewPath]);
-                }
-
-                throw dbError;
-            }
-
-        } catch (error) {
-            console.error(error);
-            notify(`Ошибка загрузки ${file.name}: ${error.message}`);
-        }
-    }
-
-    await refresh();
-    notify("Загрузка завершена");
-}
-
-/* =========================================
+/* ==========================================
    PREVIEW GENERATION
-========================================= */
-
-async function createPreview(file, type) {
-    if (type === "image") {
-        return createImagePreview(file);
-    }
-
-    if (type === "video") {
-        return createVideoPreview(file);
-    }
-
-    if (type === "audio") {
-        return createAudioPreview(file);
-    }
-
-    return null;
-}
+========================================== */
 
 function canvasToBlob(canvas) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject) => {
         canvas.toBlob(blob => {
             if (blob) resolve(blob);
-            else reject(new Error("Не удалось создать изображение превью"));
-        }, "image/jpeg", 0.78);
+            else reject(new Error("Не удалось создать превью"));
+        },"image/jpeg",0.8);
     });
 }
 
 async function createImagePreview(file) {
-    const image = new Image();
     const url = URL.createObjectURL(file);
+    const image = new Image();
 
     try {
-        await new Promise((resolve, reject) => {
+        await new Promise((resolve,reject) => {
             image.onload = resolve;
             image.onerror = reject;
             image.src = url;
         });
 
-        const maxSize = 700;
         const ratio = Math.min(
             1,
-            maxSize / Math.max(image.naturalWidth, image.naturalHeight)
+            700 / Math.max(image.naturalWidth,image.naturalHeight)
         );
 
         const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1,Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1,Math.round(image.naturalHeight * ratio));
 
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-
-        const context = canvas.getContext("2d");
-
-        context.drawImage(
-            image,
-            0,
-            0,
-            canvas.width,
-            canvas.height
+        canvas.getContext("2d").drawImage(
+            image,0,0,canvas.width,canvas.height
         );
 
         return await canvasToBlob(canvas);
@@ -1247,55 +1135,49 @@ async function createImagePreview(file) {
 }
 
 async function createVideoPreview(file) {
-    const video = document.createElement("video");
     const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
 
     video.preload = "metadata";
     video.muted = true;
     video.playsInline = true;
 
     try {
-        await new Promise((resolve, reject) => {
+        await new Promise((resolve,reject) => {
             video.onloadedmetadata = resolve;
-            video.onerror = () => reject(
-                new Error("Не удалось прочитать видео")
-            );
+            video.onerror = () => reject(new Error("Не удалось прочитать видео"));
             video.src = url;
         });
 
-        const seekTime = Math.min(
-            1,
-            Math.max(0, video.duration / 2)
-        );
+        const seek = Math.min(1,Math.max(0,video.duration / 2));
 
-        await new Promise(resolve => {
-            video.onseeked = resolve;
-            video.currentTime = seekTime;
+        await new Promise((resolve,reject) => {
+            const timer = setTimeout(
+                () => reject(new Error("Не удалось получить кадр видео")),
+                10000
+            );
 
-            setTimeout(resolve, 5000);
+            video.onseeked = () => {
+                clearTimeout(timer);
+                resolve();
+            };
+
+            video.currentTime = seek;
         });
 
         if (!video.videoWidth || !video.videoHeight) return null;
 
-        const maxSize = 700;
         const ratio = Math.min(
             1,
-            maxSize / Math.max(video.videoWidth, video.videoHeight)
+            700 / Math.max(video.videoWidth,video.videoHeight)
         );
 
         const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1,Math.round(video.videoWidth * ratio));
+        canvas.height = Math.max(1,Math.round(video.videoHeight * ratio));
 
-        canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
-        canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
-
-        const context = canvas.getContext("2d");
-
-        context.drawImage(
-            video,
-            0,
-            0,
-            canvas.width,
-            canvas.height
+        canvas.getContext("2d").drawImage(
+            video,0,0,canvas.width,canvas.height
         );
 
         return await canvasToBlob(canvas);
@@ -1310,94 +1192,223 @@ async function createVideoPreview(file) {
 
 async function createAudioPreview(file) {
     const canvas = document.createElement("canvas");
-
     canvas.width = 700;
     canvas.height = 420;
 
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "#202020";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0,0,700,420);
 
-    ctx.fillStyle = "#eeeeee";
+    ctx.fillStyle = "#eee";
     ctx.textAlign = "center";
 
     ctx.font = "bold 62px Georgia";
-    ctx.fillText("CLIPLIB", 350, 115);
+    ctx.fillText("CLIPLIB",350,115);
 
-    ctx.font = "28px Georgia";
+    ctx.font = "26px Georgia";
 
-    const displayName = file.name.length > 32
-        ? file.name.slice(0, 29) + "..."
-        : file.name;
+    let name = file.name;
 
-    ctx.fillText(displayName, 350, 185);
+    if (name.length > 35) {
+        name = name.slice(0,32) + "...";
+    }
+
+    ctx.fillText(name,350,185);
 
     ctx.strokeStyle = "#aaa";
     ctx.lineWidth = 3;
 
-    const bars = 70;
-    const centerY = 280;
-
-    for (let i = 0; i < bars; i++) {
+    for (let i=0;i<70;i++) {
         const x = 70 + i * 8;
         const height = 15 + Math.abs(
             Math.sin(i * 0.48) * Math.cos(i * 0.19)
         ) * 65;
 
         ctx.beginPath();
-        ctx.moveTo(x, centerY - height);
-        ctx.lineTo(x, centerY + height);
+        ctx.moveTo(x,280-height);
+        ctx.lineTo(x,280+height);
         ctx.stroke();
     }
 
     return await canvasToBlob(canvas);
 }
 
-/* =========================================
-   FILE MANAGEMENT
-========================================= */
+async function createPreview(file,type) {
+    if (type === "image") return createImagePreview(file);
+    if (type === "video") return createVideoPreview(file);
+    if (type === "audio") return createAudioPreview(file);
 
-async function deleteAssetData(asset) {
-    const paths = [asset.file_path, asset.thumbnail_path].filter(Boolean);
+    return null;
+}
 
-    if (paths.length) {
-        await db.storage.from(BUCKET).remove(paths);
+/* ==========================================
+   UPLOAD
+========================================== */
+
+async function uploadFiles(fileList) {
+    const files = Array.from(fileList || []);
+
+    if (!files.length) return;
+
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+
+    progressWrap.classList.remove("hidden");
+
+    let completed = 0;
+
+    for (const file of files) {
+        const type = detectType(file);
+
+        if (!type) {
+            notify("Неподдерживаемый формат: " + file.name);
+            completed++;
+            continue;
+        }
+
+        let originalPath = null;
+        let previewPath = null;
+
+        try {
+            notify("Загрузка: " + file.name);
+
+            originalPath = makePath(file.name);
+
+            const uploadResult = await db.storage.from(BUCKET).upload(
+                originalPath,
+                file,
+                {
+                    cacheControl:"3600",
+                    upsert:false,
+                    contentType:file.type || undefined
+                }
+            );
+
+            if (uploadResult.error) throw uploadResult.error;
+
+            try {
+                const previewBlob = await createPreview(file,type);
+
+                if (previewBlob) {
+                    previewPath =
+                        currentUser.id + "/previews/" +
+                        crypto.randomUUID() + ".jpg";
+
+                    const previewResult = await db.storage.from(BUCKET).upload(
+                        previewPath,
+                        previewBlob,
+                        {
+                            cacheControl:"3600",
+                            upsert:false,
+                            contentType:"image/jpeg"
+                        }
+                    );
+
+                    if (previewResult.error) {
+                        console.warn(previewResult.error);
+                        previewPath = null;
+                    }
+                }
+
+            } catch (previewError) {
+                console.warn("Preview error:",previewError);
+            }
+
+            const insertResult = await db.from("assets").insert({
+                user_id:currentUser.id,
+                name:file.name,
+                file_path:originalPath,
+                thumbnail_path:previewPath,
+                folder_id:currentFolder,
+                type,
+                mime_type:file.type || "",
+                size:file.size
+            });
+
+            if (insertResult.error) throw insertResult.error;
+
+        } catch (error) {
+            console.error(error);
+
+            const cleanup = [originalPath,previewPath].filter(Boolean);
+
+            if (cleanup.length) {
+                await db.storage.from(BUCKET).remove(cleanup);
+            }
+
+            notify("Ошибка загрузки " + file.name + ": " + error.message);
+        }
+
+        completed++;
+        progressBar.style.width =
+            (completed / files.length * 100) + "%";
     }
 
-    await db.from("assets")
+    await refresh();
+
+    setTimeout(() => {
+        progressWrap.classList.add("hidden");
+        progressBar.style.width = "0%";
+    },1000);
+
+    notify("Загрузка завершена");
+}
+
+/* ==========================================
+   FILE OPERATIONS
+========================================== */
+
+async function deleteAssetData(asset) {
+    const paths = [
+        asset.file_path,
+        asset.thumbnail_path
+    ].filter(Boolean);
+
+    if (paths.length) {
+        const { error } = await db.storage.from(BUCKET).remove(paths);
+
+        if (error) console.warn("Storage delete error:",error);
+    }
+
+    const { error } = await db.from("assets")
         .delete()
-        .eq("id", asset.id)
-        .eq("user_id", currentUser.id);
+        .eq("id",asset.id)
+        .eq("user_id",currentUser.id);
+
+    if (error) throw error;
 }
 
 async function deleteAsset(id) {
-    const asset = assets.find(a => a.id === id);
+    const asset = getAsset(id);
     if (!asset) return;
 
-    if (!confirm(`Удалить файл «${asset.name}»?`)) return;
+    if (!confirm("Удалить файл «" + asset.name + "»?")) return;
 
-    await deleteAssetData(asset);
-
-    await refresh();
-    notify("Файл удалён");
+    try {
+        await deleteAssetData(asset);
+        await refresh();
+        notify("Файл удалён");
+    } catch (error) {
+        notify("Ошибка удаления: " + error.message);
+    }
 }
 
 async function renameAsset(id) {
-    const asset = assets.find(a => a.id === id);
+    const asset = getAsset(id);
     if (!asset) return;
 
-    const name = prompt("Новое имя:", asset.name);
+    const name = prompt("Новое имя:",asset.name);
 
     if (!name || !name.trim()) return;
 
     const { error } = await db.from("assets")
-        .update({ name: name.trim() })
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
+        .update({name:name.trim()})
+        .eq("id",id)
+        .eq("user_id",currentUser.id);
 
     if (error) {
-        notify("Ошибка переименования");
+        notify(error.message);
         return;
     }
 
@@ -1405,26 +1416,38 @@ async function renameAsset(id) {
 }
 
 async function downloadAsset(id) {
-    const asset = assets.find(a => a.id === id);
+    const asset = getAsset(id);
     if (!asset) return;
 
-    const url = getAssetUrl(asset.file_path);
+    try {
+        const { data,error } = await db.storage
+            .from(BUCKET)
+            .download(asset.file_path);
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = asset.name;
-    link.target = "_blank";
+        if (error) throw error;
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+        const url = URL.createObjectURL(data);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = asset.name;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url),30000);
+
+    } catch (error) {
+        notify("Ошибка скачивания: " + error.message);
+    }
 }
 
-/* =========================================
-   MOVE FILES AND FOLDERS
-========================================= */
+/* ==========================================
+   DRAG & DROP
+========================================== */
 
-function isDescendant(folderId, ancestorId) {
+function isDescendant(folderId,ancestorId) {
     let current = getFolder(folderId);
 
     while (current && current.parent_id) {
@@ -1435,63 +1458,8 @@ function isDescendant(folderId, ancestorId) {
     return false;
 }
 
-async function moveFolder(id, targetId) {
-    const folder = getFolder(id);
-    if (!folder) return;
-
-    if (targetId === id || (targetId && isDescendant(targetId, id))) {
-        notify("Нельзя переместить папку внутрь самой себя");
-        return;
-    }
-
-    const target = targetId ? getFolder(targetId) : null;
-
-    if (target && target.category !== folder.category) {
-        notify("Нельзя перемещать папку в другую категорию");
-        return;
-    }
-
-    const { error } = await db.from("folders")
-        .update({ parent_id: targetId })
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        console.error(error);
-        notify("Ошибка перемещения папки");
-        return;
-    }
-
-    await refresh();
-}
-
-async function moveAsset(id, targetId) {
-    const asset = assets.find(a => a.id === id);
-    if (!asset) return;
-
-    const target = targetId ? getFolder(targetId) : null;
-
-    if (target && target.category !== asset.type) {
-        notify("Нельзя перемещать файл в папку другой категории");
-        return;
-    }
-
-    const { error } = await db.from("assets")
-        .update({ folder_id: targetId })
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        console.error(error);
-        notify("Ошибка перемещения файла");
-        return;
-    }
-
-    await refresh();
-}
-
-function startDrag(event, kind, id) {
-    draggedItem = { kind, id };
+function startDrag(event,kind,id) {
+    draggedItem = {kind,id};
 
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData(
@@ -1505,23 +1473,81 @@ function startDrag(event, kind, id) {
 function finishDrag(event) {
     event.currentTarget.classList.remove("dragging");
 
-    document.querySelectorAll(".drag-over").forEach(el => {
-        el.classList.remove("drag-over");
+    document.querySelectorAll(".drag-over").forEach(element => {
+        element.classList.remove("drag-over");
     });
 
     draggedItem = null;
 }
 
-function bindFolderDrop(element, folder) {
-    element.addEventListener("dragover", event => {
+async function moveFolder(id,targetId) {
+    const folder = getFolder(id);
+    if (!folder) return;
+
+    if (targetId === id || (targetId && isDescendant(targetId,id))) {
+        notify("Нельзя переместить папку внутрь самой себя");
+        return;
+    }
+
+    const target = targetId ? getFolder(targetId) : null;
+
+    if (target && target.category !== folder.category) {
+        notify("Папки должны находиться в одной категории");
+        return;
+    }
+
+    const { error } = await db.from("folders")
+        .update({parent_id:targetId})
+        .eq("id",id)
+        .eq("user_id",currentUser.id);
+
+    if (error) {
+        notify("Ошибка перемещения: " + error.message);
+        return;
+    }
+
+    await refresh();
+}
+
+async function moveAsset(id,targetId) {
+    const asset = getAsset(id);
+    if (!asset) return;
+
+    const target = targetId ? getFolder(targetId) : null;
+
+    if (target && target.category !== asset.type) {
+        notify("Нельзя переместить файл в другую категорию");
+        return;
+    }
+
+    const { error } = await db.from("assets")
+        .update({folder_id:targetId})
+        .eq("id",id)
+        .eq("user_id",currentUser.id);
+
+    if (error) {
+        notify("Ошибка перемещения: " + error.message);
+        return;
+    }
+
+    await refresh();
+}
+
+function bindFolderDrop(element,folder) {
+    element.addEventListener("dragover",event => {
         if (!draggedItem) return;
 
         if (
             draggedItem.kind === "folder" &&
             (
                 draggedItem.id === folder.id ||
-                isDescendant(folder.id, draggedItem.id)
+                isDescendant(folder.id,draggedItem.id)
             )
+        ) return;
+
+        if (
+            draggedItem.kind === "asset" &&
+            getAsset(draggedItem.id)?.type !== folder.category
         ) return;
 
         event.preventDefault();
@@ -1529,13 +1555,13 @@ function bindFolderDrop(element, folder) {
         element.classList.add("drag-over");
     });
 
-    element.addEventListener("dragleave", event => {
+    element.addEventListener("dragleave",event => {
         if (!element.contains(event.relatedTarget)) {
             element.classList.remove("drag-over");
         }
     });
 
-    element.addEventListener("drop", async event => {
+    element.addEventListener("drop",async event => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -1547,16 +1573,16 @@ function bindFolderDrop(element, folder) {
         draggedItem = null;
 
         if (item.kind === "folder") {
-            await moveFolder(item.id, folder.id);
+            await moveFolder(item.id,folder.id);
         } else {
-            await moveAsset(item.id, folder.id);
+            await moveAsset(item.id,folder.id);
         }
     });
 }
 
-/* =========================================
-   QUICK PLAYER
-========================================= */
+/* ==========================================
+   PLAYER
+========================================== */
 
 function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
@@ -1564,11 +1590,11 @@ function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
 
-    return `${minutes}:${String(secs).padStart(2, "0")}`;
+    return minutes + ":" + String(secs).padStart(2,"0");
 }
 
 function playAsset(id) {
-    const asset = assets.find(a => a.id === id);
+    const asset = getAsset(id);
     if (!asset) return;
 
     if (asset.type === "image") {
@@ -1615,7 +1641,7 @@ function playAsset(id) {
     const back = document.createElement("button");
     back.textContent = "−5 сек";
     back.onclick = () => {
-        media.currentTime = Math.max(0, media.currentTime - 5);
+        media.currentTime = Math.max(0,media.currentTime-5);
     };
 
     const forward = document.createElement("button");
@@ -1623,14 +1649,15 @@ function playAsset(id) {
     forward.onclick = () => {
         media.currentTime = Math.min(
             media.duration || Infinity,
-            media.currentTime + 5
+            media.currentTime+5
         );
     };
 
     const speed = document.createElement("select");
 
-    [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].forEach(value => {
+    [0.5,0.75,1,1.25,1.5,1.75,2].forEach(value => {
         const option = document.createElement("option");
+
         option.value = value;
         option.textContent = value + "×";
 
@@ -1644,6 +1671,7 @@ function playAsset(id) {
     };
 
     const volume = document.createElement("input");
+
     volume.type = "range";
     volume.min = 0;
     volume.max = 1;
@@ -1659,6 +1687,7 @@ function playAsset(id) {
     time.textContent = "0:00 / 0:00";
 
     const progress = document.createElement("input");
+
     progress.type = "range";
     progress.min = 0;
     progress.max = 1000;
@@ -1685,24 +1714,29 @@ function playAsset(id) {
             formatTime(duration);
     };
 
-    controls.append(back, forward, speed, volume, time);
+    controls.append(back,forward,speed,volume,time);
 
     if (asset.type === "video") {
         const fullscreen = document.createElement("button");
+
         fullscreen.textContent = "⛶ Полный экран";
 
         fullscreen.onclick = async () => {
-            if (document.fullscreenElement) {
-                await document.exitFullscreen();
-            } else {
-                await media.requestFullscreen();
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                } else {
+                    await media.requestFullscreen();
+                }
+            } catch (error) {
+                console.warn(error);
             }
         };
 
         controls.appendChild(fullscreen);
     }
 
-    box.append(title, media, progress, controls);
+    box.append(title,media,progress,controls);
     container.appendChild(box);
 
     media.play().catch(() => {
@@ -1710,18 +1744,18 @@ function playAsset(id) {
     });
 
     container.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
+        behavior:"smooth",
+        block:"nearest"
     });
 }
 
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown",event => {
     const media = activePlayer;
 
     if (!media || !media.isConnected) return;
 
     if (
-        event.target.matches("input, textarea, select") ||
+        event.target.matches("input,textarea,select") ||
         event.target.isContentEditable
     ) return;
 
@@ -1738,21 +1772,21 @@ document.addEventListener("keydown", event => {
     if (event.code === "ArrowRight") {
         media.currentTime = Math.min(
             media.duration || Infinity,
-            media.currentTime + 5
+            media.currentTime+5
         );
     }
 
     if (event.code === "ArrowLeft") {
-        media.currentTime = Math.max(0, media.currentTime - 5);
+        media.currentTime = Math.max(0,media.currentTime-5);
     }
 });
 
-/* =========================================
+/* ==========================================
    PREVIEW MODAL
-========================================= */
+========================================== */
 
 function openAsset(id) {
-    const asset = assets.find(a => a.id === id);
+    const asset = getAsset(id);
     if (!asset) return;
 
     const modal = document.getElementById("modal");
@@ -1762,7 +1796,6 @@ function openAsset(id) {
 
     const title = document.createElement("h2");
     title.textContent = asset.name;
-
     body.appendChild(title);
 
     const url = getAssetUrl(asset.file_path);
@@ -1772,6 +1805,7 @@ function openAsset(id) {
         image.src = url;
         image.alt = asset.name;
         body.appendChild(image);
+
     } else if (asset.type === "video") {
         const video = document.createElement("video");
         video.src = url;
@@ -1779,6 +1813,7 @@ function openAsset(id) {
         video.autoplay = true;
         video.style.width = "100%";
         body.appendChild(video);
+
     } else {
         const audio = document.createElement("audio");
         audio.src = url;
@@ -1796,13 +1831,13 @@ function closeModal() {
     document.getElementById("modalBody").innerHTML = "";
 }
 
-/* =========================================
+/* ==========================================
    RENDER
-========================================= */
+========================================== */
 
 function getVisibleFolders() {
     return folders.filter(folder => {
-        if (folder.parent_id !== currentFolder) return false;
+        if ((folder.parent_id || null) !== currentFolder) return false;
 
         if (currentCategory === "all" || currentCategory === "folders") {
             return true;
@@ -1816,16 +1851,15 @@ function getVisibleAssets() {
     return assets.filter(asset => {
         if ((asset.folder_id || null) !== currentFolder) return false;
 
-        if (currentCategory === "all" || currentCategory === "folders") {
-            return currentCategory === "all";
-        }
+        if (currentCategory === "folders") return false;
+        if (currentCategory === "all") return true;
 
         return asset.type === currentCategory;
     });
 }
 
 function render() {
-    getBreadcrumbs();
+    renderBreadcrumbs();
 
     const folderGrid = document.getElementById("folderGrid");
     const assetGrid = document.getElementById("assetGrid");
@@ -1839,7 +1873,10 @@ function render() {
     document.getElementById("folderSection").style.display =
         currentCategory === "folders" || currentCategory === "all"
             ? ""
-            : "";
+            : "none";
+
+    document.getElementById("assetSection").style.display =
+        currentCategory === "folders" ? "none" : "";
 
     visibleFolders.forEach(folder => {
         const card = document.createElement("div");
@@ -1847,23 +1884,13 @@ function render() {
         card.className = "folder-card";
         card.draggable = true;
 
-        card.innerHTML = `
-            <span class="folder-icon">▣</span>
-            <span class="folder-name">${escapeHTML(folder.name)}</span>
-        `;
+        const icon = document.createElement("span");
+        icon.className = "folder-icon";
+        icon.textContent = "▣";
 
-        card.addEventListener("click", event => {
-            if (event.target.closest("button")) return;
-            openFolder(folder.id);
-        });
-
-        card.addEventListener("dragstart", event => {
-            startDrag(event, "folder", folder.id);
-        });
-
-        card.addEventListener("dragend", finishDrag);
-
-        bindFolderDrop(card, folder);
+        const name = document.createElement("span");
+        name.className = "folder-name";
+        name.textContent = folder.name;
 
         const menu = document.createElement("button");
         menu.className = "btn";
@@ -1880,7 +1907,21 @@ function render() {
             if (choice === "2") deleteFolder(folder.id);
         };
 
-        card.appendChild(menu);
+        card.append(icon,name,menu);
+
+        card.onclick = event => {
+            if (event.target.closest("button")) return;
+            openFolder(folder.id);
+        };
+
+        card.addEventListener("dragstart",event => {
+            startDrag(event,"folder",folder.id);
+        });
+
+        card.addEventListener("dragend",finishDrag);
+
+        bindFolderDrop(card,folder);
+
         folderGrid.appendChild(card);
     });
 
@@ -1892,31 +1933,35 @@ function render() {
         const preview = document.createElement("div");
         preview.className = "preview";
 
-        const icon = {
-            image: "▧",
-            video: "▷",
-            audio: "♫"
-        }[asset.type] || "▤";
+        const icons = {
+            image:"▧",
+            video:"▷",
+            audio:"♫"
+        };
 
         if (asset.thumbnail_path) {
             const img = document.createElement("img");
+
             img.src = getAssetUrl(asset.thumbnail_path);
             img.alt = asset.name;
             img.loading = "lazy";
 
             img.onerror = () => {
                 preview.innerHTML = "";
+
                 const fallback = document.createElement("span");
                 fallback.className = "file-icon";
-                fallback.textContent = icon;
+                fallback.textContent = icons[asset.type] || "▤";
+
                 preview.appendChild(fallback);
             };
 
             preview.appendChild(img);
+
         } else {
             const fallback = document.createElement("span");
             fallback.className = "file-icon";
-            fallback.textContent = icon;
+            fallback.textContent = icons[asset.type] || "▤";
             preview.appendChild(fallback);
         }
 
@@ -1934,9 +1979,9 @@ function render() {
 
         const size = document.createElement("div");
         size.className = "file-size";
-        size.textContent = formatSize(asset.size || 0);
+        size.textContent = formatSize(asset.size);
 
-        info.append(name, size);
+        info.append(name,size);
 
         const actions = document.createElement("div");
         actions.className = "file-actions";
@@ -1963,65 +2008,45 @@ function render() {
         remove.title = "Удалить";
         remove.onclick = () => deleteAsset(asset.id);
 
-        actions.append(play, download, rename, remove);
+        actions.append(play,download,rename,remove);
+        card.append(preview,info,actions);
 
-        card.append(preview, info, actions);
-
-        card.addEventListener("dragstart", event => {
-            startDrag(event, "asset", asset.id);
+        card.addEventListener("dragstart",event => {
+            startDrag(event,"asset",asset.id);
         });
 
-        card.addEventListener("dragend", finishDrag);
-
-        card.addEventListener("dragover", event => {
-            if (!draggedItem || draggedItem.kind !== "asset") return;
-
-            event.preventDefault();
-            card.classList.add("drag-over");
-        });
-
-        card.addEventListener("dragleave", () => {
-            card.classList.remove("drag-over");
-        });
-
-        card.addEventListener("drop", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            card.classList.remove("drag-over");
-        });
+        card.addEventListener("dragend",finishDrag);
 
         assetGrid.appendChild(card);
     });
 
     if (!visibleFolders.length) {
-        folderGrid.innerHTML =
-            '<div class="empty">Нет папок</div>';
+        folderGrid.innerHTML = '<div class="empty">Нет папок</div>';
     }
 
     if (!visibleAssets.length) {
-        assetGrid.innerHTML =
-            '<div class="empty">Нет файлов</div>';
+        assetGrid.innerHTML = '<div class="empty">Нет файлов</div>';
     }
 }
 
-/* =========================================
+/* ==========================================
    DROP ZONE
-========================================= */
+========================================== */
 
 const dropZone = document.getElementById("dropZone");
 
-dropZone.addEventListener("dragover", event => {
+dropZone.addEventListener("dragover",event => {
     event.preventDefault();
     dropZone.classList.add("drag-over");
 });
 
-dropZone.addEventListener("dragleave", event => {
+dropZone.addEventListener("dragleave",event => {
     if (!dropZone.contains(event.relatedTarget)) {
         dropZone.classList.remove("drag-over");
     }
 });
 
-dropZone.addEventListener("drop", async event => {
+dropZone.addEventListener("drop",async event => {
     event.preventDefault();
     dropZone.classList.remove("drag-over");
 
@@ -2032,30 +2057,37 @@ dropZone.addEventListener("drop", async event => {
         return;
     }
 
-    if (draggedItem) {
-        const item = draggedItem;
-        draggedItem = null;
+    if (!draggedItem) return;
 
-        if (item.kind === "folder") {
-            await moveFolder(item.id, null);
-        } else {
-            await moveAsset(item.id, null);
-        }
+    const item = draggedItem;
+    draggedItem = null;
+
+    if (item.kind === "folder") {
+        await moveFolder(item.id,null);
+    } else {
+        await moveAsset(item.id,null);
     }
 });
 
-/* =========================================
+/* ==========================================
+   FILE INPUT
+========================================== */
+
+document.getElementById("fileInput").addEventListener("change",async event => {
+    await uploadFiles(event.target.files);
+    event.target.value = "";
+});
+
+/* ==========================================
    THEME
-========================================= */
+========================================== */
 
 function toggleTheme() {
     document.body.classList.toggle("light");
 
     localStorage.setItem(
         "cliplib-theme",
-        document.body.classList.contains("light")
-            ? "light"
-            : "dark"
+        document.body.classList.contains("light") ? "light" : "dark"
     );
 }
 
@@ -2063,18 +2095,9 @@ if (localStorage.getItem("cliplib-theme") === "light") {
     document.body.classList.add("light");
 }
 
-/* =========================================
-   REFRESH
-========================================= */
-
-async function refresh() {
-    await loadData();
-    render();
-}
-
-/* =========================================
+/* ==========================================
    START
-========================================= */
+========================================== */
 
 checkSession();
 
