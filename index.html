@@ -4,22 +4,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClipLib — Cloud Storage</title>
+<title>ClipLib</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-    --bg: #101114;
-    --panel: #181a1f;
-    --panel2: #202229;
-    --border: #30323a;
-    --text: #eeeeef;
-    --muted: #92949e;
-    --accent: #a78bfa;
-    --accent2: #8b5cf6;
-    --danger: #ed6464;
-    --radius: 12px;
+    --bg: #111116;
+    --panel: #191920;
+    --panel2: #20202a;
+    --border: #30303b;
+    --accent: #927cff;
+    --accent2: #7960e8;
+    --text: #eeeeF5;
+    --muted: #898998;
+    --danger: #e16d7c;
 }
 
 * {
@@ -32,6 +31,7 @@ body {
     color: var(--text);
     font-family: "Times New Roman", serif;
     font-size: 16px;
+    height: 100vh;
     overflow: hidden;
 }
 
@@ -44,15 +44,15 @@ button {
     border: 1px solid var(--border);
     color: var(--text);
     background: var(--panel2);
-    border-radius: 8px;
-    padding: 9px 13px;
+    border-radius: 7px;
+    padding: 8px 13px;
     cursor: pointer;
     transition: .15s;
 }
 
 button:hover {
-    background: #30323b;
-    border-color: #555866;
+    border-color: var(--accent);
+    background: #292638;
 }
 
 button.primary {
@@ -61,257 +61,231 @@ button.primary {
     color: white;
 }
 
-button.primary:hover {
-    background: #9b75f5;
-}
-
 button.danger {
-    color: #ff8c8c;
+    color: var(--danger);
 }
 
 input, select {
-    background: var(--panel2);
-    color: var(--text);
+    background: #111118;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    color: var(--text);
+    border-radius: 7px;
     padding: 10px;
     outline: none;
+    min-width: 0;
 }
 
 input:focus, select:focus {
     border-color: var(--accent);
 }
 
-.hidden {
-    display: none !important;
-}
-
-#app {
+#authScreen {
     height: 100vh;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-.topbar {
-    height: 62px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 22px;
-    border-bottom: 1px solid var(--border);
+.auth-card {
+    width: 350px;
     background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 28px;
 }
 
 .logo {
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
-.logo span {
     color: var(--accent);
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 5px;
 }
 
-.top-actions {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+.auth-card input {
+    width: 100%;
+    margin-top: 12px;
 }
 
-.workspace {
-    flex: 1;
-    min-height: 0;
-    display: flex;
+.auth-card button {
+    width: 100%;
+    margin-top: 12px;
+}
+
+#app {
+    display: none;
+    height: 100vh;
+    grid-template-columns: 235px minmax(0, 1fr) 330px;
 }
 
 .sidebar {
-    width: 245px;
-    min-width: 190px;
     background: var(--panel);
     border-right: 1px solid var(--border);
-    padding: 17px 12px;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    min-width: 0;
+    overflow: hidden;
 }
 
-.sidebar-title {
-    color: var(--muted);
-    font-size: 13px;
-    padding: 8px 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
 }
 
-.nav-item {
-    width: 100%;
+.sidebar-header .logo {
+    font-size: 26px;
+}
+
+.sidebar-actions {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    border: none;
-    background: transparent;
-    text-align: left;
-    padding: 10px;
-    margin: 2px 0;
-    border-radius: 8px;
+    gap: 7px;
+    padding: 12px;
 }
 
-.nav-item.active {
-    background: #302943;
-    color: #d7c6ff;
-}
-
-.nav-item:hover {
-    background: var(--panel2);
+.sidebar-actions button {
+    flex: 1;
+    padding: 8px 4px;
 }
 
 .tree {
-    margin-top: 5px;
+    overflow: auto;
+    flex: 1;
+    padding: 8px;
 }
 
-.tree-row {
+.tree-item {
     display: flex;
     align-items: center;
-    min-width: 0;
-    gap: 3px;
-    border-radius: 7px;
-    padding: 5px 5px;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #c9c9d4;
+    user-select: none;
 }
 
-.tree-row:hover {
+.tree-item:hover {
     background: var(--panel2);
 }
 
-.tree-row.active {
+.tree-item.active {
     background: #302943;
+    color: var(--accent);
 }
 
-.tree-toggle {
-    width: 22px;
-    padding: 3px;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-}
-
-.tree-name {
-    flex: 1;
-    min-width: 0;
+.tree-item .folder-name {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    border: none;
-    background: transparent;
-    text-align: left;
-    padding: 5px;
+    flex: 1;
 }
 
 .tree-children {
     margin-left: 15px;
-    border-left: 1px solid var(--border);
+    border-left: 1px solid #34313f;
     padding-left: 5px;
 }
 
+.sidebar-bottom {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+}
+
 .main {
-    flex: 1;
-    min-width: 0;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     overflow: hidden;
 }
 
+.topbar {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+}
+
+.topbar h2 {
+    font-size: 21px;
+    font-weight: normal;
+    margin: 0;
+    flex: 1;
+}
+
 .toolbar {
-    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
     padding: 12px 18px;
     border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
 }
 
-.breadcrumbs {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.breadcrumbs button {
-    background: transparent;
-    border: none;
-    padding: 4px;
-}
-
-.toolbar-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.content {
+.search {
     flex: 1;
-    min-height: 0;
+    min-width: 120px;
+}
+
+.file-area {
     overflow: auto;
+    flex: 1;
     padding: 20px;
     position: relative;
 }
 
 .file-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 13px;
 }
 
 .file-card {
-    position: relative;
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 11px;
     background: var(--panel);
-    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    min-width: 0;
     cursor: pointer;
     transition: .15s;
+    position: relative;
 }
 
 .file-card:hover {
-    border-color: #77718d;
+    border-color: #7160a7;
     transform: translateY(-2px);
 }
 
 .file-card.selected {
-    border: 2px solid var(--accent);
-    background: #292338;
+    border: 1px solid var(--accent);
+    background: #29243a;
 }
 
 .file-thumb {
-    height: 125px;
+    height: 105px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    background: #22242b;
+    align-items: center;
+    background: #111118;
+    border-radius: 6px;
+    margin-bottom: 10px;
     overflow: hidden;
-    font-size: 42px;
-    color: var(--muted);
+    font-size: 37px;
+    color: var(--accent);
 }
 
-.file-thumb img,
-.file-thumb video {
+.file-thumb img, .file-thumb video {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.file-info {
-    padding: 10px;
-}
-
 .file-name {
     overflow: hidden;
-    white-space: nowrap;
     text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 15px;
 }
 
@@ -321,185 +295,142 @@ input:focus, select:focus {
     margin-top: 5px;
 }
 
-.folder-card .file-thumb {
-    color: #d6bd82;
-}
-
 .empty {
+    color: var(--muted);
     text-align: center;
-    color: var(--muted);
-    padding: 75px 15px;
-}
-
-.preview {
-    width: 355px;
-    min-width: 290px;
-    border-left: 1px solid var(--border);
-    background: var(--panel);
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-}
-
-.preview-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 15px;
-    border-bottom: 1px solid var(--border);
-}
-
-.preview-body {
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.preview-media {
-    width: 100%;
-    min-height: 150px;
-    max-height: 380px;
-    background: #090a0d;
-    border-radius: 9px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-}
-
-.preview-media img,
-.preview-media video {
-    max-width: 100%;
-    max-height: 380px;
-    object-fit: contain;
-}
-
-.preview-media audio {
-    width: 95%;
-}
-
-.preview-name {
-    font-size: 19px;
-    overflow-wrap: anywhere;
-}
-
-.preview-info {
-    color: var(--muted);
-    line-height: 1.7;
-}
-
-.preview-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.speed-control {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    padding: 60px 10px;
 }
 
 .drop-overlay {
     display: none;
     position: absolute;
     inset: 10px;
-    z-index: 20;
     border: 2px dashed var(--accent);
-    border-radius: 15px;
-    background: #191323e8;
-    color: white;
+    background: #927cff18;
+    border-radius: 12px;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    z-index: 5;
     pointer-events: none;
+    font-size: 25px;
 }
 
-.content.dragging .drop-overlay {
+.file-area.dragging .drop-overlay {
     display: flex;
 }
 
-.statusbar {
-    height: 28px;
-    flex-shrink: 0;
-    padding: 5px 15px;
+.preview {
     background: var(--panel);
-    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.preview-header {
+    padding: 19px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+}
+
+.preview-header h3 {
+    margin: 0;
+    font-weight: normal;
+    flex: 1;
+    font-size: 19px;
+}
+
+.preview-content {
+    padding: 15px;
+    overflow: auto;
+    flex: 1;
+}
+
+.preview-placeholder {
     color: var(--muted);
-    font-size: 12px;
+    text-align: center;
+    padding: 55px 10px;
 }
 
-#loginScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg);
-}
-
-.login-card {
-    width: min(390px, 92vw);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-}
-
-.login-card h1 {
-    margin: 0 0 8px;
-}
-
-.login-card input {
+.preview-content img,
+.preview-content video,
+.preview-content audio,
+.preview-content iframe {
+    max-width: 100%;
     width: 100%;
+    border-radius: 7px;
 }
 
-.login-message {
-    color: #ff9696;
+.preview-content img {
+    object-fit: contain;
+    max-height: 350px;
+}
+
+.preview-content video {
+    max-height: 350px;
+}
+
+.preview-content iframe {
+    height: 400px;
+    border: none;
+    background: white;
+}
+
+.preview-info {
+    margin-top: 15px;
+    color: var(--muted);
     font-size: 14px;
-    min-height: 18px;
+    overflow-wrap: anywhere;
 }
 
-.modal {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    background: #000a;
+.preview-actions {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 15px;
 }
 
-.modal-card {
-    width: min(420px, 92vw);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
+.tools {
+    border-top: 1px solid var(--border);
+    padding: 13px;
 }
 
-.modal-card input,
-.modal-card select {
+.tools h4 {
+    margin: 0 0 10px;
+    font-weight: normal;
+    color: var(--accent);
+}
+
+.tools button {
     width: 100%;
+    margin-bottom: 7px;
+}
+
+#toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #292638;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 11px 18px;
+    display: none;
+    z-index: 20;
+    max-width: 90%;
 }
 
 .context-menu {
     position: fixed;
-    z-index: 120;
-    background: #252730;
+    z-index: 30;
+    background: var(--panel2);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 5px;
-    min-width: 160px;
-    box-shadow: 0 8px 30px #0008;
+    display: none;
+    min-width: 150px;
 }
 
 .context-menu button {
@@ -510,63 +441,28 @@ input:focus, select:focus {
     background: transparent;
 }
 
-.context-menu button:hover {
-    background: #383b47;
+#fileInput, #toolInput {
+    display: none;
 }
 
-.progress {
-    height: 5px;
-    background: #30323a;
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.progress div {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-}
-
-@media(max-width: 900px) {
-    .preview {
-        width: 290px;
-        min-width: 250px;
+@media(max-width: 1050px) {
+    #app {
+        grid-template-columns: 200px minmax(0, 1fr);
     }
-    .sidebar {
-        width: 190px;
+    .preview {
+        display: none;
     }
 }
 
 @media(max-width: 650px) {
-    body {
-        overflow: auto;
-    }
     #app {
-        min-height: 100vh;
-        height: auto;
-    }
-    .workspace {
-        min-height: calc(100vh - 90px);
+        grid-template-columns: 1fr;
     }
     .sidebar {
-        width: 55px;
-        min-width: 55px;
-        padding: 10px 4px;
-    }
-    .sidebar-title,
-    .tree,
-    .nav-label {
-        display: none;
-    }
-    .nav-item {
-        justify-content: center;
-        padding: 12px 3px;
-    }
-    .preview {
         display: none;
     }
     .file-grid {
-        grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
     }
 }
 </style>
@@ -574,133 +470,211 @@ input:focus, select:focus {
 
 <body>
 
-<div id="loginScreen">
-    <div class="login-card">
-        <h1>Clip<span style="color:var(--accent)">Lib</span></h1>
-        <div>Облачное хранилище файлов</div>
-        <input id="email" type="email" placeholder="Электронная почта">
+<div id="authScreen">
+    <div class="auth-card">
+        <div class="logo">ClipLib</div>
+        <div style="color:var(--muted)">Ваше личное облачное хранилище</div>
+        <input id="email" type="email" placeholder="Email">
         <input id="password" type="password" placeholder="Пароль">
-        <button class="primary" onclick="login()">Войти</button>
-        <button onclick="register()">Создать аккаунт</button>
-        <div id="loginMessage" class="login-message"></div>
+        <button class="primary" onclick="signIn()">Войти</button>
+        <button onclick="signUp()">Создать аккаунт</button>
+        <div id="authError" style="color:var(--danger);margin-top:12px"></div>
     </div>
 </div>
 
-<div id="app" class="hidden">
-
-    <header class="topbar">
-        <div class="logo">Clip<span>Lib</span></div>
-        <div class="top-actions">
-            <span id="userLabel"></span>
-            <button onclick="logout()">Выйти</button>
+<div id="app">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">ClipLib</div>
+            <div style="color:var(--muted);font-size:13px">Cloud media storage</div>
         </div>
-    </header>
 
-    <div class="workspace">
+        <div class="sidebar-actions">
+            <button onclick="createFolder()">＋ Папка</button>
+            <button class="primary" onclick="document.getElementById('fileInput').click()">↑ Файл</button>
+        </div>
 
-        <aside class="sidebar">
-            <div class="sidebar-title">Библиотека</div>
+        <div class="tree" id="folderTree"></div>
 
-            <button class="nav-item active" id="nav-all" onclick="selectCategory('all')">
-                <span>▦</span><span class="nav-label">Все файлы</span>
-            </button>
+        <div class="sidebar-bottom">
+            <div id="userEmail"></div>
+            <button style="width:100%;margin-top:10px" onclick="signOut()">Выйти</button>
+        </div>
+    </aside>
 
-            <button class="nav-item" id="nav-image" onclick="selectCategory('image')">
-                <span>▧</span><span class="nav-label">Изображения</span>
-            </button>
+    <main class="main">
+        <div class="topbar">
+            <h2 id="currentTitle">Все файлы</h2>
+            <span id="fileCount" style="color:var(--muted)">0 файлов</span>
+        </div>
 
-            <button class="nav-item" id="nav-video" onclick="selectCategory('video')">
-                <span>▷</span><span class="nav-label">Видео</span>
-            </button>
+        <div class="toolbar">
+            <input class="search" id="searchInput" placeholder="Поиск файлов..." oninput="renderFiles()">
+            <button onclick="document.getElementById('fileInput').click()">＋ Загрузить</button>
+            <button onclick="moveSelected()">Переместить</button>
+            <button class="danger" onclick="deleteSelected()">Удалить</button>
+        </div>
 
-            <button class="nav-item" id="nav-audio" onclick="selectCategory('audio')">
-                <span>♫</span><span class="nav-label">Аудио</span>
-            </button>
+        <div class="file-area" id="fileArea">
+            <div class="drop-overlay">Отпустите файлы для загрузки</div>
+            <div class="file-grid" id="fileGrid"></div>
+        </div>
+    </main>
 
-            <div class="sidebar-title">Папки</div>
-            <div id="folderTree" class="tree"></div>
-
-            <div style="margin-top:auto;padding:8px">
-                <button style="width:100%" onclick="createFolder()">＋ Новая папка</button>
+    <aside class="preview">
+        <div class="preview-header">
+            <h3>Предпросмотр</h3>
+            <button onclick="closePreview()">×</button>
+        </div>
+        <div class="preview-content" id="previewContent">
+            <div class="preview-placeholder">
+                Выберите файл, чтобы увидеть его содержимое
             </div>
-        </aside>
-
-        <main class="main">
-            <div class="toolbar">
-                <div id="breadcrumbs" class="breadcrumbs"></div>
-                <div class="toolbar-actions">
-                    <button onclick="document.getElementById('fileInput').click()">↑ Загрузить</button>
-                    <button onclick="createFolder()">＋ Папка</button>
-                    <button onclick="openMoveDialog()">Переместить</button>
-                    <button onclick="deleteSelected()" class="danger">Удалить</button>
-                </div>
-            </div>
-
-            <div id="content" class="content">
-                <div class="drop-overlay">Перетащите файлы сюда</div>
-                <div id="fileGrid" class="file-grid"></div>
-            </div>
-
-            <div class="statusbar" id="statusbar">Готово</div>
-        </main>
-
-        <aside class="preview">
-            <div class="preview-header">
-                <b>Предпросмотр</b>
-                <button onclick="clearPreview()">✕</button>
-            </div>
-            <div id="previewBody" class="preview-body">
-                <div class="empty">Выберите файл</div>
-            </div>
-        </aside>
-
-    </div>
+        </div>
+        <div class="tools">
+            <h4>Инструменты</h4>
+            <button onclick="extractMP3()">MP4 → MP3</button>
+            <button onclick="removeBackground()">BG Eraser — удалить фон</button>
+        </div>
+    </aside>
 </div>
 
-<input type="file" id="fileInput" multiple hidden
-       onchange="uploadFiles(this.files)">
+<input type="file" id="fileInput" multiple onchange="uploadFiles(this.files)">
+<input type="file" id="toolInput" onchange="processToolFile(this.files[0])">
 
-<div id="modal" class="modal hidden">
-    <div class="modal-card" id="modalContent"></div>
-</div>
-
-<div id="contextMenu" class="context-menu hidden"></div>
+<div id="toast"></div>
+<div class="context-menu" id="contextMenu"></div>
 
 <script>
-"use strict";
-
-/* =========================================
-   SUPABASE CONFIGURATION
-========================================= */
-
 const SUPABASE_URL = "https://ieiznykzxugsljtewgmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2DvK_4a6Gw6soB2a7hYO5A_9Y6nKK1G";
 const BUCKET = "media";
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-/* =========================================
-   APPLICATION STATE
-========================================= */
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let user = null;
 let folders = [];
 let assets = [];
 let currentFolder = null;
-let currentCategory = "all";
 let selected = new Set();
-let lastSelected = null;
 let previewAsset = null;
-let expandedFolders = new Set();
-let signedUrls = new Map();
+let urlCache = new Map();
+let ffmpegInstance = null;
 
 const $ = id => document.getElementById(id);
 
-function setStatus(message) {
-    $("statusbar").textContent = message;
+function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.style.display = "block";
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => el.style.display = "none", 3500);
+}
+
+function errorMessage(error) {
+    console.error(error);
+    toast(error?.message || String(error));
+}
+
+async function signIn() {
+    const { data, error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+    });
+
+    if (error) {
+        $("authError").textContent = error.message;
+        return;
+    }
+
+    user = data.user;
+    await startApp();
+}
+
+async function signUp() {
+    const { data, error } = await db.auth.signUp({
+        email: $("email").value.trim(),
+        password: $("password").value
+    });
+
+    if (error) {
+        $("authError").textContent = error.message;
+        return;
+    }
+
+    if (!data.session) {
+        $("authError").textContent = "Проверьте почту для подтверждения регистрации.";
+        return;
+    }
+
+    user = data.user;
+    await startApp();
+}
+
+async function signOut() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+async function startApp() {
+    $("authScreen").style.display = "none";
+    $("app").style.display = "grid";
+    $("userEmail").textContent = user.email;
+    await loadData();
+}
+
+async function loadData() {
+    const [folderResult, assetResult] = await Promise.all([
+        db.from("folders").select("*").eq("user_id", user.id),
+        db.from("assets").select("*").eq("user_id", user.id)
+    ]);
+
+    if (folderResult.error) throw folderResult.error;
+    if (assetResult.error) throw assetResult.error;
+
+    folders = folderResult.data || [];
+    assets = assetResult.data || [];
+
+    renderTree();
+    renderFiles();
+}
+
+function categoryOf(file) {
+    const mime = (file.type || "").toLowerCase();
+    const name = file.name.toLowerCase();
+
+    if (mime.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg|avif)$/i.test(name)) return "image";
+    if (mime.startsWith("video/") || /\.(mp4|webm|mov|mkv|avi)$/i.test(name)) return "video";
+    if (mime.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(name)) return "audio";
+    if (mime === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+    if (mime.startsWith("text/") || /\.(txt|md|json|csv|xml)$/i.test(name)) return "text";
+
+    return "file";
+}
+
+function iconFor(category) {
+    return {
+        image: "▧",
+        video: "▶",
+        audio: "♫",
+        pdf: "PDF",
+        text: "TXT",
+        file: "▤"
+    }[category] || "▤";
+}
+
+function formatSize(bytes) {
+    if (!bytes) return "0 Б";
+    const units = ["Б", "КБ", "МБ", "ГБ"];
+    let i = 0;
+    let size = bytes;
+
+    while (size >= 1024 && i < units.length - 1) {
+        size /= 1024;
+        i++;
+    }
+
+    return size.toFixed(1) + " " + units[i];
 }
 
 function escapeHTML(value) {
@@ -710,539 +684,108 @@ function escapeHTML(value) {
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-    })[c]);
+    }[c]));
 }
-
-function formatSize(bytes) {
-    if (!bytes) return "0 Б";
-    const units = ["Б", "КБ", "МБ", "ГБ"];
-    let i = 0;
-    let n = bytes;
-    while (n >= 1024 && i < units.length - 1) {
-        n /= 1024;
-        i++;
-    }
-    return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
-function categoryOf(file) {
-    const ext = file.name.split(".").pop().toLowerCase();
-    const type = (file.type || "").toLowerCase();
-
-    if (type.startsWith("image/") ||
-        ["png","jpg","jpeg","gif","webp","bmp","svg","avif"].includes(ext))
-        return "image";
-
-    if (type.startsWith("video/") ||
-        ["mp4","webm","mov","mkv","avi","m4v"].includes(ext))
-        return "video";
-
-    if (type.startsWith("audio/") ||
-        ["mp3","wav","ogg","m4a","flac","aac"].includes(ext))
-        return "audio";
-
-    if (["pdf"].includes(ext)) return "pdf";
-
-    if (["txt","md","json","js","css","html","xml","csv"].includes(ext))
-        return "text";
-
-    return "file";
-}
-
-function iconFor(category) {
-    return {
-        image: "▧",
-        video: "▷",
-        audio: "♫",
-        file: "▤"
-    }[category] || "▤";
-}
-
-function getFolder(id) {
-    return folders.find(f => f.id === id);
-}
-
-function getAsset(id) {
-    return assets.find(a => a.id === id);
-}
-
-/* =========================================
-   AUTHENTICATION
-========================================= */
-
-async function login() {
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    $("loginMessage").textContent = "";
-
-    if (!email || !password) {
-        $("loginMessage").textContent = "Заполните все поля.";
-        return;
-    }
-
-    const { error } = await db.auth.signInWithPassword({
-        email,
-        password
-    });
-
-    if (error) {
-        $("loginMessage").textContent = error.message;
-    }
-}
-
-async function register() {
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    if (!email || !password) {
-        $("loginMessage").textContent = "Заполните все поля.";
-        return;
-    }
-
-    if (password.length < 6) {
-        $("loginMessage").textContent = "Пароль должен содержать минимум 6 символов.";
-        return;
-    }
-
-    const { error } = await db.auth.signUp({
-        email,
-        password
-    });
-
-    if (error) {
-        $("loginMessage").textContent = error.message;
-    } else {
-        $("loginMessage").textContent =
-            "Регистрация выполнена. Если включено подтверждение почты, проверьте почту.";
-    }
-}
-
-async function logout() {
-    await db.auth.signOut();
-}
-
-db.auth.onAuthStateChange(async (event, session) => {
-    if (session?.user) {
-        user = session.user;
-        $("loginScreen").classList.add("hidden");
-        $("app").classList.remove("hidden");
-        $("userLabel").textContent = user.email || "";
-        await loadData();
-    } else {
-        user = null;
-        $("app").classList.add("hidden");
-        $("loginScreen").classList.remove("hidden");
-    }
-});
-
-/* =========================================
-   DATABASE
-========================================= */
-
-async function loadData() {
-    if (!user) return;
-
-    setStatus("Загрузка данных...");
-
-    const [folderResult, assetResult] = await Promise.all([
-        db.from("folders")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("name"),
-
-        db.from("assets")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-    ]);
-
-    if (folderResult.error) {
-        setStatus("Ошибка папок: " + folderResult.error.message);
-        return;
-    }
-
-    if (assetResult.error) {
-        setStatus("Ошибка файлов: " + assetResult.error.message);
-        return;
-    }
-
-    folders = folderResult.data || [];
-    assets = assetResult.data || [];
-
-    renderAll();
-    setStatus(`Файлов: ${assets.length} · Папок: ${folders.length}`);
-}
-
-async function refresh() {
-    await loadData();
-}
-
-/* =========================================
-   FOLDER TREE
-========================================= */
 
 function renderTree() {
     const root = $("folderTree");
 
     function build(parentId, depth = 0) {
-        const children = folders
-            .filter(f => (f.parent_id || null) === parentId)
-            .sort((a,b) => a.name.localeCompare(b.name));
-
-        if (!children.length) return "";
+        const children = folders.filter(f => (f.parent_id || null) === (parentId || null));
 
         return children.map(folder => {
-            const id = folder.id;
-            const expanded = expandedFolders.has(id);
-            const active = currentFolder === id;
-            const hasChildren = folders.some(f => f.parent_id === id);
+            const active = currentFolder === folder.id ? "active" : "";
 
             return `
-                <div>
-                    <div class="tree-row ${active ? "active" : ""}"
-                         data-folder="${id}"
-                         oncontextmenu="folderContext(event,'${id}')"
-                         ondragover="event.preventDefault()"
-                         ondrop="dropOnFolder(event,'${id}')">
-
-                        <button class="tree-toggle"
-                            onclick="toggleFolder('${id}')">
-                            ${hasChildren ? (expanded ? "⌄" : "›") : " "}
-                        </button>
-
-                        <button class="tree-name"
-                            onclick="openFolder('${id}')">
-                            📁 ${escapeHTML(folder.name)}
-                        </button>
-                    </div>
-
-                    ${expanded ? `<div class="tree-children">${build(id, depth + 1)}</div>` : ""}
+                <div class="tree-item ${active}"
+                     data-folder="${folder.id}"
+                     onclick="selectFolder('${folder.id}')"
+                     oncontextmenu="folderMenu(event,'${folder.id}')">
+                    <span>▰</span>
+                    <span class="folder-name">${escapeHTML(folder.name)}</span>
                 </div>
+                <div class="tree-children">${build(folder.id, depth + 1)}</div>
             `;
         }).join("");
     }
 
-    root.innerHTML = build(null);
-}
-
-function toggleFolder(id) {
-    if (expandedFolders.has(id)) expandedFolders.delete(id);
-    else expandedFolders.add(id);
-    renderTree();
-}
-
-function openFolder(id) {
-    currentFolder = id;
-    currentCategory = "all";
-    selected.clear();
-    renderAll();
-}
-
-function selectCategory(category) {
-    currentCategory = category;
-    currentFolder = null;
-    selected.clear();
-
-    document.querySelectorAll(".nav-item").forEach(el =>
-        el.classList.remove("active")
-    );
-
-    $("nav-" + category)?.classList.add("active");
-
-    renderAll();
-}
-
-function createFolder() {
-    openModal(`
-        <h2>Новая папка</h2>
-        <input id="newFolderName" placeholder="Название папки">
-        <div style="display:flex;gap:8px">
-            <button class="primary" onclick="saveFolder()">Создать</button>
-            <button onclick="closeModal()">Отмена</button>
+    root.innerHTML = `
+        <div class="tree-item ${currentFolder === null ? "active" : ""}"
+             onclick="selectFolder(null)">
+            <span>◫</span><span class="folder-name">Все файлы</span>
         </div>
-    `);
-}
-
-async function saveFolder() {
-    const name = $("newFolderName").value.trim();
-
-    if (!name) return alert("Введите название.");
-
-    const parent = getFolder(currentFolder);
-
-    const { error } = await db.from("folders").insert({
-        user_id: user.id,
-        name,
-        parent_id: currentFolder,
-        category: parent?.category || currentCategory
-    });
-
-    if (error) return alert(error.message);
-
-    closeModal();
-    await refresh();
-}
-
-async function renameFolder(id) {
-    const folder = getFolder(id);
-    if (!folder) return;
-
-    const name = prompt("Новое название папки:", folder.name);
-    if (!name?.trim()) return;
-
-    const { error } = await db.from("folders")
-        .update({ name: name.trim() })
-        .eq("id", id)
-        .eq("user_id", user.id);
-
-    if (error) return alert(error.message);
-
-    await refresh();
-}
-
-async function deleteFolder(id) {
-    const folder = getFolder(id);
-    if (!folder) return;
-
-    if (!confirm(`Удалить папку «${folder.name}» и всё её содержимое?`))
-        return;
-
-    try {
-        await deleteFolderRecursive(id);
-        await refresh();
-    } catch (e) {
-        alert("Ошибка удаления: " + e.message);
-    }
-}
-
-async function deleteFolderRecursive(id) {
-    const children = folders.filter(f => f.parent_id === id);
-
-    for (const child of children) {
-        await deleteFolderRecursive(child.id);
-    }
-
-    const folderAssets = assets.filter(a => a.folder_id === id);
-
-    for (const asset of folderAssets) {
-        await deleteAssetRecord(asset);
-    }
-
-    const { error } = await db.from("folders")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", user.id);
-
-    if (error) throw error;
-}
-
-function folderContext(event, id) {
-    event.preventDefault();
-
-    showContextMenu(event.clientX, event.clientY, [
-        ["Открыть", () => openFolder(id)],
-        ["Переименовать", () => renameFolder(id)],
-        ["Удалить папку", () => deleteFolder(id)]
-    ]);
-}
-
-/* =========================================
-   BREADCRUMBS
-========================================= */
-
-function renderBreadcrumbs() {
-    const el = $("breadcrumbs");
-
-    if (!currentFolder) {
-        el.innerHTML = `<button onclick="openRoot()">Все файлы</button>`;
-        return;
-    }
-
-    const chain = [];
-    let folder = getFolder(currentFolder);
-    let guard = 0;
-
-    while (folder && guard++ < 100) {
-        chain.unshift(folder);
-        folder = getFolder(folder.parent_id);
-    }
-
-    el.innerHTML = `
-        <button onclick="openRoot()">Все файлы</button>
-        ${chain.map(f => `
-            <span>›</span>
-            <button onclick="openFolder('${f.id}')">
-                ${escapeHTML(f.name)}
-            </button>
-        `).join("")}
+        ${build(null)}
     `;
 }
 
-function openRoot() {
-    currentFolder = null;
+function selectFolder(id) {
+    currentFolder = id;
     selected.clear();
-    renderAll();
-}
 
-/* =========================================
-   FILE RENDERING
-========================================= */
+    const folder = folders.find(f => f.id === id);
+    $("currentTitle").textContent = folder ? folder.name : "Все файлы";
 
-function visibleFolders() {
-    return folders.filter(f =>
-        (f.parent_id || null) === currentFolder
-    );
-}
-
-function visibleAssets() {
-    return assets.filter(asset => {
-        if ((asset.folder_id || null) !== currentFolder) return false;
-
-        if (currentCategory !== "all" &&
-            asset.category !== currentCategory) return false;
-
-        return true;
-    });
-}
-
-function renderAll() {
     renderTree();
-    renderBreadcrumbs();
     renderFiles();
+    closePreview();
 }
 
 function renderFiles() {
-    const grid = $("fileGrid");
-    const visible = visibleAssets();
-    const childFolders = visibleFolders();
+    const query = $("searchInput").value.toLowerCase();
+
+    const visibleFolders = folders.filter(f =>
+        (f.parent_id || null) === currentFolder &&
+        f.name.toLowerCase().includes(query)
+    );
+
+    const visibleAssets = assets.filter(a =>
+        (a.folder_id || null) === currentFolder &&
+        (a.name || "").toLowerCase().includes(query)
+    );
+
+    $("fileCount").textContent = visibleFolders.length + visibleAssets.length + " объектов";
 
     let html = "";
 
-    for (const folder of childFolders) {
+    visibleFolders.forEach(folder => {
         html += `
-            <div class="file-card folder-card"
-                 draggable="true"
-                 ondragstart="dragFolder(event,'${folder.id}')"
-                 ondragover="event.preventDefault()"
-                 ondrop="dropOnFolder(event,'${folder.id}')"
-                 oncontextmenu="folderContext(event,'${folder.id}')"
-                 ondblclick="openFolder('${folder.id}')">
-
+            <div class="file-card" data-folder="${folder.id}"
+                 onclick="selectFolder('${folder.id}')"
+                 oncontextmenu="folderMenu(event,'${folder.id}')">
                 <div class="file-thumb">📁</div>
-                <div class="file-info">
-                    <div class="file-name">${escapeHTML(folder.name)}</div>
-                    <div class="file-meta">Папка</div>
-                </div>
+                <div class="file-name">${escapeHTML(folder.name)}</div>
+                <div class="file-meta">Папка</div>
             </div>
         `;
-    }
+    });
 
-    for (const asset of visible) {
+    visibleAssets.forEach(asset => {
         const isSelected = selected.has(asset.id);
-        const thumb = asset.category === "image"
-            ? `<div class="file-thumb" id="thumb-${asset.id}">▧</div>`
-            : `<div class="file-thumb">${iconFor(asset.category)}</div>`;
+        const category = asset.category || categoryOf({
+            name: asset.name,
+            type: asset.mime_type
+        });
 
         html += `
             <div class="file-card ${isSelected ? "selected" : ""}"
-                 draggable="true"
-                 data-asset="${asset.id}"
-                 ondragstart="dragAsset(event,'${asset.id}')"
                  onclick="selectAsset(event,'${asset.id}')"
-                 ondblclick="openPreview('${asset.id}')"
-                 oncontextmenu="assetContext(event,'${asset.id}')">
-
-                ${thumb}
-
-                <div class="file-info">
-                    <div class="file-name">${escapeHTML(asset.name)}</div>
-                    <div class="file-meta">
-                        ${formatSize(asset.size || 0)}
-                    </div>
+                 oncontextmenu="assetMenu(event,'${asset.id}')">
+                <div class="file-thumb" id="thumb-${asset.id}">
+                    ${iconFor(category)}
                 </div>
+                <div class="file-name">${escapeHTML(asset.name)}</div>
+                <div class="file-meta">${formatSize(asset.size)}</div>
             </div>
         `;
-    }
+    });
 
-    grid.innerHTML = html || `
-        <div class="empty" style="grid-column:1/-1">
-            Здесь пока ничего нет.
-            <br><br>
-            Перетащите файлы в эту область или нажмите «Загрузить».
-        </div>
-    `;
+    $("fileGrid").innerHTML = html || `<div class="empty">Здесь пока ничего нет</div>`;
 
-    loadImageThumbnails(visible);
+    loadImageThumbnails();
 }
-
-async function loadImageThumbnails(list) {
-    for (const asset of list) {
-        if (asset.category !== "image") continue;
-
-        const el = $("thumb-" + asset.id);
-        if (!el) continue;
-
-        try {
-            const url = await getAssetUrl(asset);
-
-            if ($( "thumb-" + asset.id)) {
-                $("thumb-" + asset.id).innerHTML =
-                    `<img src="${url}" alt="">`;
-            }
-        } catch (e) {
-            console.error(e);
-        }
-    }
-}
-
-/* =========================================
-   SELECTION
-========================================= */
-
-function selectAsset(event, id) {
-    if (event.ctrlKey || event.metaKey) {
-        if (selected.has(id)) selected.delete(id);
-        else selected.add(id);
-    } else if (event.shiftKey && lastSelected) {
-        const list = visibleAssets();
-        const a = list.findIndex(x => x.id === lastSelected);
-        const b = list.findIndex(x => x.id === id);
-
-        if (a !== -1 && b !== -1) {
-            const start = Math.min(a,b);
-            const end = Math.max(a,b);
-
-            for (let i = start; i <= end; i++) {
-                selected.add(list[i].id);
-            }
-        }
-    } else {
-        selected.clear();
-        selected.add(id);
-    }
-
-    lastSelected = id;
-
-    renderFiles();
-    openPreview(id);
-}
-
-function clearPreview() {
-    previewAsset = null;
-    $("previewBody").innerHTML =
-        `<div class="empty">Выберите файл</div>`;
-}
-
-/* =========================================
-   STORAGE URLS
-========================================= */
 
 async function getAssetUrl(asset) {
-    if (signedUrls.has(asset.id)) {
-        const cached = signedUrls.get(asset.id);
-        if (cached.expires > Date.now()) return cached.url;
-    }
+    if (urlCache.has(asset.id)) return urlCache.get(asset.id);
 
     const { data, error } = await db.storage
         .from(BUCKET)
@@ -1250,308 +793,187 @@ async function getAssetUrl(asset) {
 
     if (error) throw error;
 
-    signedUrls.set(asset.id, {
-        url: data.signedUrl,
-        expires: Date.now() + 3500000
-    });
-
+    urlCache.set(asset.id, data.signedUrl);
     return data.signedUrl;
 }
 
-/* =========================================
-   PREVIEW
-========================================= */
+async function loadImageThumbnails() {
+    const visible = assets.filter(a =>
+        (a.folder_id || null) === currentFolder
+    );
 
-async function openPreview(id) {
-    const asset = getAsset(id);
-    if (!asset) return;
+    for (const asset of visible) {
+        const category = asset.category || categoryOf({
+            name: asset.name,
+            type: asset.mime_type
+        });
 
+        if (category !== "image") continue;
+
+        const element = $("thumb-" + asset.id);
+        if (!element) continue;
+
+        try {
+            const url = await getAssetUrl(asset);
+            if ($("thumb-" + asset.id)) {
+                $("thumb-" + asset.id).innerHTML =
+                    `<img src="${url}" alt="">`;
+            }
+        } catch (error) {
+            console.error("Thumbnail error:", asset.name, error);
+        }
+    }
+}
+
+function selectAsset(event, id) {
+    if (event.ctrlKey || event.metaKey) {
+        selected.has(id) ? selected.delete(id) : selected.add(id);
+    } else if (event.shiftKey && selected.size) {
+        selected.add(id);
+    } else {
+        selected.clear();
+        selected.add(id);
+    }
+
+    renderFiles();
+
+    const asset = assets.find(a => a.id === id);
+    if (asset) openPreview(asset);
+}
+
+async function openPreview(asset) {
     previewAsset = asset;
 
-    const body = $("previewBody");
-    body.innerHTML = `<div class="empty">Загрузка...</div>`;
+    const box = $("previewContent");
+    box.innerHTML = `<div class="preview-placeholder">Загрузка предпросмотра...</div>`;
 
     try {
         const url = await getAssetUrl(asset);
+        const category = asset.category || categoryOf({
+            name: asset.name,
+            type: asset.mime_type
+        });
 
-        if (previewAsset?.id !== id) return;
+        let content = "";
 
-        let media = "";
-
-        if (asset.category === "image") {
-            media = `<img src="${url}" alt="Предпросмотр">`;
-        }
-        else if (asset.category === "video") {
-            media = `<video id="previewPlayer" src="${url}" controls playsinline></video>`;
-        }
-        else if (asset.category === "audio") {
-            media = `<audio id="previewPlayer" src="${url}" controls></audio>`;
-        }
-        else if (asset.category === "pdf") {
-            media = `<iframe src="${url}" style="width:100%;height:420px;border:0;background:white"></iframe>`;
-        }
-        else if (asset.category === "text") {
+        if (category === "image") {
+            content = `<img src="${url}" alt="${escapeHTML(asset.name)}">`;
+        } else if (category === "video") {
+            content = `<video src="${url}" controls></video>`;
+        } else if (category === "audio") {
+            content = `<audio src="${url}" controls></audio>`;
+        } else if (category === "pdf") {
+            content = `<iframe src="${url}"></iframe>`;
+        } else if (category === "text") {
             const response = await fetch(url);
-            if (!response.ok) throw new Error("Не удалось загрузить текст.");
+            if (!response.ok) throw new Error("Не удалось загрузить текстовый файл");
 
             const text = await response.text();
 
-            media = `
-                <pre style="
-                    white-space:pre-wrap;
-                    overflow:auto;
-                    max-height:400px;
-                    background:#101114;
-                    padding:12px;
-                    border-radius:8px;
-                    overflow-wrap:anywhere;
-                ">${escapeHTML(text)}</pre>
+            content = `
+                <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#111118;padding:12px;border-radius:7px">${escapeHTML(text.slice(0, 50000))}</pre>
             `;
-        }
-        else {
-            media = `
-                <div style="text-align:center;padding:35px">
-                    <div style="font-size:55px">📄</div>
-                    <p>Для этого формата нет встроенного просмотра.</p>
-                    <button onclick="downloadAsset('${asset.id}')">
-                        Скачать файл
-                    </button>
-                </div>
-            `;
+        } else {
+            content = `<div class="preview-placeholder">Предпросмотр этого формата не поддерживается.</div>`;
         }
 
-        body.innerHTML = `
-            <div class="preview-media">${media}</div>
-
-            <div class="preview-name">
-                ${escapeHTML(asset.name)}
-            </div>
-
+        box.innerHTML = `
+            ${content}
             <div class="preview-info">
-                Тип: ${escapeHTML(asset.mime_type || "Неизвестно")}<br>
-                Размер: ${formatSize(asset.size || 0)}<br>
-                Дата: ${asset.created_at
-                    ? new Date(asset.created_at).toLocaleString("ru-RU")
-                    : "—"}
+                <b>${escapeHTML(asset.name)}</b><br>
+                ${escapeHTML(asset.mime_type || "Неизвестный тип")}<br>
+                ${formatSize(asset.size)}
             </div>
-
-            ${["video","audio"].includes(asset.category) ? `
-                <div class="speed-control">
-                    Скорость:
-                    <select onchange="setPlaybackSpeed(this.value)">
-                        <option value="0.5">0.5×</option>
-                        <option value="0.75">0.75×</option>
-                        <option value="1" selected>1×</option>
-                        <option value="1.25">1.25×</option>
-                        <option value="1.5">1.5×</option>
-                        <option value="1.75">1.75×</option>
-                        <option value="2">2×</option>
-                    </select>
-                </div>
-            ` : ""}
-
             <div class="preview-actions">
-                <button onclick="downloadAsset('${asset.id}')">↓ Скачать</button>
+                <button onclick="downloadAsset('${asset.id}')">Скачать</button>
                 <button onclick="renameAsset('${asset.id}')">Переименовать</button>
-                <button class="danger" onclick="deleteSingle('${asset.id}')">Удалить</button>
+                <button class="danger" onclick="deleteAsset('${asset.id}')">Удалить</button>
             </div>
-
-            ${asset.category === "video" ? `
-                <button onclick="convertMP4toMP3('${asset.id}')">MP4 → MP3</button>
-            ` : ""}
-
-            ${asset.category === "image" ? `
-                <button onclick="removeBackground('${asset.id}')">Удалить фон</button>
-            ` : ""}
         `;
-
-    } catch (e) {
-        console.error("Preview error:", e);
-
-        body.innerHTML = `
-            <div class="empty">
-                Ошибка предпросмотра
-                <br><br>
-                ${escapeHTML(e.message)}
-                <br><br>
-                <button onclick="downloadAsset('${asset.id}')">Скачать файл</button>
+    } catch (error) {
+        box.innerHTML = `
+            <div class="preview-placeholder">
+                Ошибка предпросмотра:<br>${escapeHTML(error.message)}
             </div>
+            <button onclick="downloadAsset('${asset.id}')">Скачать файл</button>
         `;
     }
 }
 
-/* =========================================
-   DOWNLOAD
-========================================= */
-
-async function downloadAsset(id) {
-    const asset = getAsset(id);
-    if (!asset) return;
-
-    try {
-        const url = await getAssetUrl(asset);
-        const response = await fetch(url);
-
-        if (!response.ok) throw new Error("Не удалось скачать файл.");
-
-        const blob = await response.blob();
-        const localUrl = URL.createObjectURL(blob);
-
-        const a = document.createElement("a");
-        a.href = localUrl;
-        a.download = asset.name;
-        a.click();
-
-        setTimeout(() => URL.revokeObjectURL(localUrl), 30000);
-
-    } catch (e) {
-        alert(e.message);
-    }
+function closePreview() {
+    previewAsset = null;
+    $("previewContent").innerHTML = `
+        <div class="preview-placeholder">
+            Выберите файл, чтобы увидеть его содержимое
+        </div>
+    `;
 }
-
-/* =========================================
-   UPLOAD
-========================================= */
 
 async function uploadFiles(fileList) {
-    if (!user) return;
+    if (!user || !fileList?.length) return;
 
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
-
-    const targetFolder = getFolder(currentFolder);
-    const uploaded = [];
+    const files = Array.from(fileList);
 
     for (const file of files) {
-        const category = categoryOf(file);
+        try {
+            const safeName = file.name.replace(/[\/\\]/g, "_");
+            const path = `${user.id}/${crypto.randomUUID()}_${safeName}`;
+            const category = categoryOf(file);
 
-        if (targetFolder?.category &&
-            targetFolder.category !== "all" &&
-            targetFolder.category !== category) {
-            alert(
-                `Файл ${file.name} не подходит для этой папки.`
-            );
-            continue;
-        }
+            const { error: uploadError } = await db.storage
+                .from(BUCKET)
+                .upload(path, file, {
+                    contentType: file.type || "application/octet-stream",
+                    upsert: false
+                });
 
-        setStatus("Загрузка: " + file.name);
+            if (uploadError) throw uploadError;
 
-        const safeName = file.name
-            .replace(/[\/\\]/g, "_")
-            .replace(/\0/g, "");
-
-        const path =
-            `${user.id}/${crypto.randomUUID()}_${safeName}`;
-
-        const { error: uploadError } = await db.storage
-            .from(BUCKET)
-            .upload(path, file, {
-                cacheControl: "3600",
-                upsert: false,
-                contentType: file.type || "application/octet-stream"
+            const { error: insertError } = await db.from("assets").insert({
+                user_id: user.id,
+                folder_id: currentFolder,
+                name: file.name,
+                storage_path: path,
+                mime_type: file.type || "application/octet-stream",
+                category: category,
+                size: file.size
             });
 
-        if (uploadError) {
-            console.error(uploadError);
-            alert(`Ошибка загрузки ${file.name}: ${uploadError.message}`);
-            continue;
+            if (insertError) {
+                await db.storage.from(BUCKET).remove([path]);
+                throw insertError;
+            }
+        } catch (error) {
+            errorMessage(error);
         }
-
-        const { error: insertError } = await db.from("assets").insert({
-            user_id: user.id,
-            folder_id: currentFolder,
-            name: file.name,
-            storage_path: path,
-            mime_type: file.type || "application/octet-stream",
-            category,
-            size: file.size
-        });
-
-        if (insertError) {
-            await db.storage.from(BUCKET).remove([path]);
-            alert(`Ошибка сохранения записи: ${insertError.message}`);
-            continue;
-        }
-
-        uploaded.push(file.name);
     }
 
     $("fileInput").value = "";
-    await refresh();
-
-    setStatus(`Загружено файлов: ${uploaded.length}`);
+    await loadData();
+    toast("Загрузка завершена");
 }
 
-/* =========================================
-   DELETE
-========================================= */
+async function createFolder() {
+    const name = prompt("Название папки:");
+    if (!name?.trim()) return;
 
-async function deleteAssetRecord(asset) {
-    const { error: storageError } = await db.storage
-        .from(BUCKET)
-        .remove([asset.storage_path]);
+    const { error } = await db.from("folders").insert({
+        user_id: user.id,
+        name: name.trim(),
+        parent_id: currentFolder
+    });
 
-    if (storageError) throw storageError;
+    if (error) return errorMessage(error);
 
-    const { error } = await db.from("assets")
-        .delete()
-        .eq("id", asset.id)
-        .eq("user_id", user.id);
-
-    if (error) throw error;
-
-    signedUrls.delete(asset.id);
+    await loadData();
+    toast("Папка создана");
 }
-
-async function deleteSingle(id) {
-    const asset = getAsset(id);
-    if (!asset) return;
-
-    if (!confirm(`Удалить файл «${asset.name}»?`)) return;
-
-    try {
-        await deleteAssetRecord(asset);
-        selected.delete(id);
-        clearPreview();
-        await refresh();
-    } catch (e) {
-        alert(e.message);
-    }
-}
-
-async function deleteSelected() {
-    if (!selected.size) {
-        alert("Сначала выберите файлы.");
-        return;
-    }
-
-    if (!confirm(`Удалить выбранные файлы (${selected.size})?`))
-        return;
-
-    try {
-        for (const id of [...selected]) {
-            const asset = getAsset(id);
-            if (asset) await deleteAssetRecord(asset);
-        }
-
-        selected.clear();
-        clearPreview();
-        await refresh();
-
-    } catch (e) {
-        alert("Ошибка удаления: " + e.message);
-    }
-}
-
-/* =========================================
-   RENAME
-========================================= */
 
 async function renameAsset(id) {
-    const asset = getAsset(id);
+    const asset = assets.find(a => a.id === id);
     if (!asset) return;
 
-    const name = prompt("Новое название файла:", asset.name);
+    const name = prompt("Новое название:", asset.name);
     if (!name?.trim()) return;
 
     const { error } = await db.from("assets")
@@ -1559,174 +981,240 @@ async function renameAsset(id) {
         .eq("id", id)
         .eq("user_id", user.id);
 
-    if (error) return alert(error.message);
+    if (error) return errorMessage(error);
 
-    await refresh();
-    await openPreview(id);
+    await loadData();
+    toast("Название изменено");
 }
 
-/* =========================================
-   MOVE FILES
-========================================= */
+async function deleteAsset(id) {
+    const asset = assets.find(a => a.id === id);
+    if (!asset || !confirm(`Удалить "${asset.name}"?`)) return;
 
-function openMoveDialog() {
-    if (!selected.size) {
-        alert("Сначала выберите файлы.");
-        return;
-    }
+    try {
+        const { error: storageError } = await db.storage
+            .from(BUCKET)
+            .remove([asset.storage_path]);
 
-    const options = [
-        `<option value="root">Корень хранилища</option>`,
-        ...folders.map(f => `
-            <option value="${f.id}">
-                ${escapeHTML(folderPath(f.id))}
-            </option>
-        `)
-    ].join("");
-
-    openModal(`
-        <h2>Переместить файлы</h2>
-        <div>Выбрано файлов: ${selected.size}</div>
-        <select id="moveTarget">${options}</select>
-        <div style="display:flex;gap:8px">
-            <button class="primary" onclick="moveSelected()">Переместить</button>
-            <button onclick="closeModal()">Отмена</button>
-        </div>
-    `);
-}
-
-function folderPath(id) {
-    const parts = [];
-    let folder = getFolder(id);
-    let guard = 0;
-
-    while (folder && guard++ < 100) {
-        parts.unshift(folder.name);
-        folder = getFolder(folder.parent_id);
-    }
-
-    return parts.join(" / ");
-}
-
-async function moveSelected() {
-    const target = $("moveTarget").value;
-    const folderId = target === "root" ? null : target;
-
-    for (const id of selected) {
-        const asset = getAsset(id);
-        if (!asset) continue;
-
-        const targetFolder = getFolder(folderId);
-
-        if (targetFolder?.category &&
-            targetFolder.category !== "all" &&
-            targetFolder.category !== asset.category) {
-            alert(`Нельзя переместить ${asset.name} в эту папку.`);
-            continue;
-        }
+        if (storageError) throw storageError;
 
         const { error } = await db.from("assets")
-            .update({ folder_id: folderId })
+            .delete()
             .eq("id", id)
             .eq("user_id", user.id);
 
-        if (error) {
-            alert(error.message);
-            return;
+        if (error) throw error;
+
+        selected.delete(id);
+        urlCache.delete(id);
+
+        await loadData();
+        closePreview();
+        toast("Файл удалён");
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+async function deleteSelected() {
+    if (!selected.size) return toast("Сначала выберите файлы");
+
+    if (!confirm(`Удалить выбранные файлы (${selected.size})?`)) return;
+
+    for (const id of Array.from(selected)) {
+        const asset = assets.find(a => a.id === id);
+        if (!asset) continue;
+
+        try {
+            const { error: storageError } = await db.storage
+                .from(BUCKET)
+                .remove([asset.storage_path]);
+
+            if (storageError) throw storageError;
+
+            const { error } = await db.from("assets")
+                .delete()
+                .eq("id", id)
+                .eq("user_id", user.id);
+
+            if (error) throw error;
+
+            urlCache.delete(id);
+        } catch (error) {
+            errorMessage(error);
         }
     }
 
     selected.clear();
-    closeModal();
-    await refresh();
+    closePreview();
+    await loadData();
 }
 
-/* =========================================
-   DRAG & DROP
-========================================= */
+async function downloadAsset(id) {
+    const asset = assets.find(a => a.id === id);
+    if (!asset) return;
 
-function dragAsset(event, id) {
-    event.dataTransfer.setData("asset-id", id);
-    event.dataTransfer.effectAllowed = "move";
+    try {
+        const url = await getAssetUrl(asset);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = asset.name;
+        a.target = "_blank";
+        a.click();
+    } catch (error) {
+        errorMessage(error);
+    }
 }
 
-function dragFolder(event, id) {
-    event.dataTransfer.setData("folder-id", id);
-    event.dataTransfer.effectAllowed = "move";
+async function moveSelected() {
+    if (!selected.size) return toast("Выберите файлы");
+
+    const options = folders.map(f => `${f.id} — ${f.name}`).join("\n");
+    const answer = prompt(
+        "Введите ID папки назначения.\nОставьте пустым для корня.\n\n" + options
+    );
+
+    if (answer === null) return;
+
+    const folderId = answer.trim() || null;
+
+    if (folderId && !folders.some(f => f.id === folderId)) {
+        return toast("Папка не найдена");
+    }
+
+    const { error } = await db.from("assets")
+        .update({ folder_id: folderId })
+        .in("id", Array.from(selected))
+        .eq("user_id", user.id);
+
+    if (error) return errorMessage(error);
+
+    selected.clear();
+    await loadData();
+    toast("Файлы перемещены");
 }
 
-async function dropOnFolder(event, folderId) {
+async function deleteFolder(id) {
+    const folder = folders.find(f => f.id === id);
+    if (!folder || !confirm(`Удалить папку "${folder.name}" и всё её содержимое?`)) return;
+
+    async function removeFolder(folderId) {
+        const childFolders = folders.filter(f => f.parent_id === folderId);
+
+        for (const child of childFolders) {
+            await removeFolder(child.id);
+        }
+
+        const childAssets = assets.filter(a => a.folder_id === folderId);
+
+        for (const asset of childAssets) {
+            const { error: storageError } = await db.storage
+                .from(BUCKET)
+                .remove([asset.storage_path]);
+
+            if (storageError) throw storageError;
+        }
+
+        const { error: assetError } = await db.from("assets")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("folder_id", folderId);
+
+        if (assetError) throw assetError;
+
+        const { error: folderError } = await db.from("folders")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("id", folderId);
+
+        if (folderError) throw folderError;
+    }
+
+    try {
+        await removeFolder(id);
+        currentFolder = null;
+        await loadData();
+        closePreview();
+        toast("Папка удалена");
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+function folderMenu(event, id) {
     event.preventDefault();
     event.stopPropagation();
 
-    const assetId = event.dataTransfer.getData("asset-id");
-    const draggedFolderId = event.dataTransfer.getData("folder-id");
+    const menu = $("contextMenu");
+    menu.innerHTML = `
+        <button onclick="renameFolder('${id}')">Переименовать</button>
+        <button class="danger" onclick="deleteFolder('${id}')">Удалить папку</button>
+    `;
 
-    if (assetId) {
-        const asset = getAsset(assetId);
-        const folder = getFolder(folderId);
-
-        if (!asset || !folder) return;
-
-        if (folder.category &&
-            folder.category !== "all" &&
-            folder.category !== asset.category) {
-            return alert("Тип файла не соответствует папке.");
-        }
-
-        const { error } = await db.from("assets")
-            .update({ folder_id: folderId })
-            .eq("id", assetId)
-            .eq("user_id", user.id);
-
-        if (error) alert(error.message);
-        else await refresh();
-    }
-
-    if (draggedFolderId) {
-        if (draggedFolderId === folderId ||
-            isDescendant(folderId, draggedFolderId)) {
-            return alert("Нельзя переместить папку внутрь самой себя.");
-        }
-
-        const { error } = await db.from("folders")
-            .update({ parent_id: folderId })
-            .eq("id", draggedFolderId)
-            .eq("user_id", user.id);
-
-        if (error) alert(error.message);
-        else await refresh();
-    }
+    menu.style.left = event.clientX + "px";
+    menu.style.top = event.clientY + "px";
+    menu.style.display = "block";
 }
 
-function isDescendant(possibleChild, parentId) {
-    let folder = getFolder(possibleChild);
-    let guard = 0;
-
-    while (folder && guard++ < 100) {
-        if (folder.id === parentId) return true;
-        folder = getFolder(folder.parent_id);
-    }
-
-    return false;
-}
-
-$("content").addEventListener("dragover", event => {
+function assetMenu(event, id) {
     event.preventDefault();
-    $("content").classList.add("dragging");
-});
+    event.stopPropagation();
 
-$("content").addEventListener("dragleave", event => {
-    if (!event.relatedTarget || !$("content").contains(event.relatedTarget)) {
-        $("content").classList.remove("dragging");
+    const menu = $("contextMenu");
+    menu.innerHTML = `
+        <button onclick="openPreview(assets.find(a=>a.id==='${id}'))">Предпросмотр</button>
+        <button onclick="downloadAsset('${id}')">Скачать</button>
+        <button onclick="renameAsset('${id}')">Переименовать</button>
+        <button class="danger" onclick="deleteAsset('${id}')">Удалить</button>
+    `;
+
+    menu.style.left = event.clientX + "px";
+    menu.style.top = event.clientY + "px";
+    menu.style.display = "block";
+}
+
+async function renameFolder(id) {
+    const folder = folders.find(f => f.id === id);
+    if (!folder) return;
+
+    const name = prompt("Новое название:", folder.name);
+    if (!name?.trim()) return;
+
+    const { error } = await db.from("folders")
+        .update({ name: name.trim() })
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+    if (error) return errorMessage(error);
+
+    await loadData();
+}
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".context-menu")) {
+        $("contextMenu").style.display = "none";
     }
 });
 
-$("content").addEventListener("drop", async event => {
-    event.preventDefault();
-    $("content").classList.remove("dragging");
+// Drag & Drop
+const area = $("fileArea");
 
-    const files = Array.from(event.dataTransfer.files || []);
+area.addEventListener("dragover", event => {
+    event.preventDefault();
+    area.classList.add("dragging");
+});
+
+area.addEventListener("dragleave", event => {
+    if (!area.contains(event.relatedTarget)) {
+        area.classList.remove("dragging");
+    }
+});
+
+area.addEventListener("drop", async event => {
+    event.preventDefault();
+    area.classList.remove("dragging");
+
+    const files = event.dataTransfer.files;
 
     if (files.length) {
         await uploadFiles(files);
@@ -1734,6 +1222,7 @@ $("content").addEventListener("drop", async event => {
     }
 
     const assetId = event.dataTransfer.getData("asset-id");
+    const folderId = event.dataTransfer.getData("folder-id");
 
     if (assetId) {
         const { error } = await db.from("assets")
@@ -1741,247 +1230,259 @@ $("content").addEventListener("drop", async event => {
             .eq("id", assetId)
             .eq("user_id", user.id);
 
-        if (error) alert(error.message);
-        else await refresh();
+        if (error) return errorMessage(error);
+
+        await loadData();
     }
-});
 
-/* =========================================
-   MP4 TO MP3
-========================================= */
-
-async function convertMP4toMP3(id) {
-    const asset = getAsset(id);
-    if (!asset) return;
-
-    if (!confirm("Извлечь аудиодорожку в MP3?")) return;
-
-    try {
-        setStatus("Загрузка FFmpeg...");
-
-        const { FFmpeg } = await import(
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js"
-        );
-
-        const { toBlobURL } = await import(
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js"
-        );
-
-        const ffmpeg = new FFmpeg();
-
-        const baseURL =
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
-
-        await ffmpeg.load({
-            coreURL: await toBlobURL(
-                `${baseURL}/ffmpeg-core.js`,
-                "text/javascript"
-            ),
-            wasmURL: await toBlobURL(
-                `${baseURL}/ffmpeg-core.wasm`,
-                "application/wasm"
-            )
-        });
-
-        setStatus("Загрузка исходного видео...");
-
-        const url = await getAssetUrl(asset);
-        const response = await fetch(url);
-
-        if (!response.ok) throw new Error("Не удалось получить видео.");
-
-        const input = new Uint8Array(await response.arrayBuffer());
-
-        await ffmpeg.writeFile("input.mp4", input);
-
-        setStatus("Извлечение аудио...");
-
-        await ffmpeg.exec([
-            "-i", "input.mp4",
-            "-vn",
-            "-codec:a", "libmp3lame",
-            "-q:a", "2",
-            "output.mp3"
-        ]);
-
-        const data = await ffmpeg.readFile("output.mp3");
-
-        const mp3 = new File(
-            [data],
-            asset.name.replace(/\.[^.]+$/, "") + ".mp3",
-            { type: "audio/mpeg" }
-        );
-
-        await uploadFiles([mp3]);
-
-        setStatus("MP3 успешно создан.");
-
-    } catch (e) {
-        console.error(e);
-        alert("Ошибка конвертации: " + e.message);
-        setStatus("Ошибка конвертации.");
-    }
-}
-
-/* =========================================
-   BACKGROUND REMOVAL
-========================================= */
-
-async function removeBackground(id) {
-    const asset = getAsset(id);
-    if (!asset) return;
-
-    if (!confirm("Удалить фон изображения?")) return;
-
-    try {
-        setStatus("Загрузка инструмента удаления фона...");
-
-        const removeBackgroundModule = await import(
-            "https://esm.sh/@imgly/background-removal@1.7.0"
-        );
-
-        const removeBackgroundFn =
-            removeBackgroundModule.default ||
-            removeBackgroundModule.removeBackground;
-
-        if (!removeBackgroundFn) {
-            throw new Error("Не удалось загрузить инструмент.");
+    if (folderId && folderId !== currentFolder) {
+        if (isDescendant(currentFolder, folderId)) {
+            return toast("Нельзя переместить папку внутрь самой себя");
         }
 
-        const url = await getAssetUrl(asset);
-        const response = await fetch(url);
+        const { error } = await db.from("folders")
+            .update({ parent_id: currentFolder })
+            .eq("id", folderId)
+            .eq("user_id", user.id);
 
-        if (!response.ok) throw new Error("Не удалось загрузить изображение.");
+        if (error) return errorMessage(error);
 
-        const blob = await response.blob();
-
-        setStatus("Удаление фона...");
-
-        const result = await removeBackgroundFn(blob);
-        const file = new File(
-            [result],
-            asset.name.replace(/\.[^.]+$/, "") + "_no_bg.png",
-            { type: "image/png" }
-        );
-
-        await uploadFiles([file]);
-
-        setStatus("Фон удалён.");
-
-    } catch (e) {
-        console.error(e);
-        alert("Ошибка удаления фона: " + e.message);
-        setStatus("Ошибка обработки изображения.");
-    }
-}
-
-/* =========================================
-   CONTEXT MENUS
-========================================= */
-
-function showContextMenu(x, y, actions) {
-    const menu = $("contextMenu");
-
-    menu.innerHTML = actions.map((item, index) => `
-        <button onclick="runContextAction(${index})">
-            ${escapeHTML(item[0])}
-        </button>
-    `).join("");
-
-    window.contextActions = actions;
-    menu.style.left = Math.min(x, innerWidth - 180) + "px";
-    menu.style.top = Math.min(y, innerHeight - 160) + "px";
-    menu.classList.remove("hidden");
-}
-
-function runContextAction(index) {
-    const action = window.contextActions?.[index]?.[1];
-    $("contextMenu").classList.add("hidden");
-    action?.();
-}
-
-function assetContext(event, id) {
-    event.preventDefault();
-
-    showContextMenu(event.clientX, event.clientY, [
-        ["Открыть", () => openPreview(id)],
-        ["Скачать", () => downloadAsset(id)],
-        ["Переименовать", () => renameAsset(id)],
-        ["Удалить", () => deleteSingle(id)]
-    ]);
-}
-
-document.addEventListener("click", event => {
-    if (!event.target.closest(".context-menu")) {
-        $("contextMenu").classList.add("hidden");
+        await loadData();
     }
 });
 
-/* =========================================
-   MODALS
-========================================= */
+function isDescendant(parentId, possibleChildId) {
+    let current = folders.find(f => f.id === parentId);
 
-function openModal(html) {
-    $("modalContent").innerHTML = html;
-    $("modal").classList.remove("hidden");
+    while (current) {
+        if (current.id === possibleChildId) return true;
+        current = folders.find(f => f.id === current.parent_id);
+    }
+
+    return false;
 }
 
-function closeModal() {
-    $("modal").classList.add("hidden");
-}
+// Drag selected cards
+$("fileGrid").addEventListener("dragstart", event => {
+    const card = event.target.closest(".file-card");
+    if (!card) return;
 
-$("modal").addEventListener("click", event => {
-    if (event.target === $("modal")) closeModal();
+    const assetId = card.getAttribute("data-asset");
+    const folderId = card.getAttribute("data-folder");
+
+    if (assetId) event.dataTransfer.setData("asset-id", assetId);
+    if (folderId) event.dataTransfer.setData("folder-id", folderId);
 });
 
-/* =========================================
-   KEYBOARD SHORTCUTS
-========================================= */
+// Make file cards draggable after rendering
+const oldRenderFiles = renderFiles;
+renderFiles = function() {
+    oldRenderFiles();
 
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-        closeModal();
-        $("contextMenu").classList.add("hidden");
-    }
+    document.querySelectorAll(".file-card").forEach(card => {
+        const name = card.getAttribute("data-folder");
+        const assetId = card.getAttribute("data-asset");
 
-    if ((event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "a" &&
-        !$("app").classList.contains("hidden")) {
-        event.preventDefault();
-        visibleAssets().forEach(a => selected.add(a.id));
-        renderFiles();
-    }
+        if (name || assetId) card.draggable = true;
+    });
 
-    if (event.key === "Delete" &&
-        !$("app").classList.contains("hidden") &&
-        selected.size) {
-        deleteSelected();
-    }
-});
+    // Add asset identifiers to generated cards
+    document.querySelectorAll(".file-card").forEach(card => {
+        const title = card.querySelector(".file-name")?.textContent;
+        const asset = assets.find(a => a.name === title && (a.folder_id || null) === currentFolder);
 
-/* =========================================
-   INITIALIZATION
-========================================= */
+        if (asset) card.setAttribute("data-asset", asset.id);
+    });
+};
 
-async function init() {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-        $("loginMessage").textContent = error.message;
+// MP4 to MP3
+async function extractMP3() {
+    if (!previewAsset || (previewAsset.category || categoryOf({
+        name: previewAsset.name,
+        type: previewAsset.mime_type
+    })) !== "video") {
+        $("toolInput").accept = "video/*";
+        $("toolInput").value = "";
+        $("toolInput").click();
         return;
     }
 
-    if (data.session?.user) {
-        user = data.session.user;
-        $("loginScreen").classList.add("hidden");
-        $("app").classList.remove("hidden");
-        $("userLabel").textContent = user.email || "";
-        await loadData();
+    await convertVideo(previewAsset);
+}
+
+async function processToolFile(file) {
+    if (!file) return;
+
+    if (file.type.startsWith("video/")) {
+        await convertVideoFile(file);
+    } else if (file.type.startsWith("image/")) {
+        await removeBackgroundFile(file);
+    } else {
+        toast("Выберите видео или изображение");
     }
 }
 
-init();
+async function getFFmpeg() {
+    if (ffmpegInstance) return ffmpegInstance;
 
+    toast("Загрузка FFmpeg...");
+
+    const { FFmpeg } = await import(
+        "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js"
+    );
+
+    const { toBlobURL } = await import(
+        "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js"
+    );
+
+    const ffmpeg = new FFmpeg();
+
+    const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+
+    await ffmpeg.load({
+        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm")
+    });
+
+    ffmpegInstance = ffmpeg;
+    return ffmpeg;
+}
+
+async function convertVideo(asset) {
+    try {
+        const url = await getAssetUrl(asset);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Не удалось скачать видео");
+
+        const blob = await response.blob();
+        await convertBlob(blob, asset.name);
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+async function convertVideoFile(file) {
+    try {
+        await convertBlob(file, file.name);
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+async function convertBlob(blob, name) {
+    toast("Подготовка конвертации...");
+
+    const ffmpeg = await getFFmpeg();
+
+    const inputName = "input.mp4";
+    const outputName = "output.mp3";
+
+    await ffmpeg.writeFile(inputName, new Uint8Array(await blob.arrayBuffer()));
+
+    toast("Извлечение аудио...");
+
+    await ffmpeg.exec([
+        "-i", inputName,
+        "-vn",
+        "-codec:a", "libmp3lame",
+        "-q:a", "2",
+        outputName
+    ]);
+
+    const data = await ffmpeg.readFile(outputName);
+    const output = new Blob([data.buffer], { type: "audio/mpeg" });
+
+    const filename = name.replace(/\.[^.]+$/, "") + ".mp3";
+    const file = new File([output], filename, { type: "audio/mpeg" });
+
+    await uploadFiles([file]);
+
+    toast("MP3 создан");
+}
+
+// Background removal
+async function removeBackground() {
+    if (!previewAsset || (previewAsset.category || categoryOf({
+        name: previewAsset.name,
+        type: previewAsset.mime_type
+    })) !== "image") {
+        $("toolInput").accept = "image/*";
+        $("toolInput").value = "";
+        $("toolInput").click();
+        return;
+    }
+
+    await removeBackgroundFromAsset(previewAsset);
+}
+
+async function removeBackgroundFromAsset(asset) {
+    try {
+        const url = await getAssetUrl(asset);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Не удалось загрузить изображение");
+
+        const blob = await response.blob();
+        await removeBackgroundBlob(blob, asset.name);
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+async function removeBackgroundFile(file) {
+    await removeBackgroundBlob(file, file.name);
+}
+
+async function removeBackgroundBlob(blob, name) {
+    try {
+        toast("Удаление фона...");
+
+        const module = await import(
+            "https://esm.sh/@imgly/background-removal@1.7.0"
+        );
+
+        const result = await module.removeBackground(blob);
+        const filename = name.replace(/\.[^.]+$/, "") + "_no_bg.png";
+
+        const file = new File([result], filename, { type: "image/png" });
+
+        await uploadFiles([file]);
+        toast("Фон удалён");
+    } catch (error) {
+        errorMessage(error);
+    }
+}
+
+// Restore session
+(async function init() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        $("authError").textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        user = data.session.user;
+        try {
+            await startApp();
+        } catch (error) {
+            errorMessage(error);
+        }
+    }
+})();
+
+db.auth.onAuthStateChange(async (event, session) => {
+    if (session && !user) {
+        user = session.user;
+
+        try {
+            await startApp();
+        } catch (error) {
+            errorMessage(error);
+        }
+    }
+});
 </script>
+
 </body>
 </html>
