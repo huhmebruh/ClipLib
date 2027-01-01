@@ -295,6 +295,42 @@ input {
  .main {padding:12px}
  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* DRAG & DROP */
+
+.item[draggable="true"],
+.folder[draggable="true"] {
+    cursor: grab;
+}
+
+.item:active,
+.folder:active {
+    cursor: grabbing;
+}
+
+.drag-over {
+    outline: 2px dashed #777 !important;
+    background: rgba(120, 120, 120, 0.15) !important;
+    border-radius: 8px;
+}
+
+.dragging {
+    opacity: 0.4;
+}
+
+#dropArea.drag-over {
+    outline: 2px dashed #888;
+    background: rgba(120, 120, 120, 0.12);
+}
+
+.drop-hint {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+}
+
+#dropArea.drag-over .drop-hint {
+    opacity: 1;
+}
 </style>
 </head>
 
@@ -481,6 +517,223 @@ async function startApp(){
 }
 
 checkSession();
+
+
+/* =====================================
+   CLIPLIB DRAG & DROP
+===================================== */
+
+let draggedItem = null;
+
+function startDrag(event, data) {
+    draggedItem = data;
+
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData(
+        "application/cliplib",
+        JSON.stringify(data)
+    );
+
+    event.currentTarget.classList.add("dragging");
+}
+
+function endDrag(event) {
+    event.currentTarget.classList.remove("dragging");
+
+    document.querySelectorAll(".drag-over").forEach(el => {
+        el.classList.remove("drag-over");
+    });
+
+    draggedItem = null;
+}
+
+function getFolderById(id) {
+    return folders.find(folder => folder.id === id);
+}
+
+function isDescendant(folderId, ancestorId) {
+    let current = getFolderById(folderId);
+
+    while (current && current.parent_id) {
+        if (current.parent_id === ancestorId) {
+            return true;
+        }
+
+        current = getFolderById(current.parent_id);
+    }
+
+    return false;
+}
+
+function bindFolderDrop(element, folder) {
+    element.addEventListener("dragover", event => {
+        event.preventDefault();
+
+        if (!draggedItem) return;
+
+        if (
+            draggedItem.kind === "folder" &&
+            (
+                draggedItem.id === folder.id ||
+                isDescendant(folder.id, draggedItem.id)
+            )
+        ) {
+            event.dataTransfer.dropEffect = "none";
+            return;
+        }
+
+        event.dataTransfer.dropEffect = "move";
+        element.classList.add("drag-over");
+    });
+
+    element.addEventListener("dragleave", event => {
+        if (!element.contains(event.relatedTarget)) {
+            element.classList.remove("drag-over");
+        }
+    });
+
+    element.addEventListener("drop", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        element.classList.remove("drag-over");
+
+        if (!draggedItem) return;
+
+        if (draggedItem.kind === "folder") {
+            if (
+                draggedItem.id === folder.id ||
+                isDescendant(folder.id, draggedItem.id)
+            ) return;
+
+            await moveFolder(draggedItem.id, folder.id);
+        }
+
+        if (draggedItem.kind === "asset") {
+            await moveAsset(draggedItem.id, folder.id);
+        }
+
+        draggedItem = null;
+    });
+}
+
+async function moveFolder(folderId, targetFolderId) {
+    const folder = getFolderById(folderId);
+
+    if (!folder || folderId === targetFolderId) return;
+
+    if (isDescendant(targetFolderId, folderId)) {
+        alert("Нельзя переместить папку внутрь самой себя.");
+        return;
+    }
+
+    const target = getFolderById(targetFolderId);
+
+    if (target && target.category !== folder.category) {
+        alert("Нельзя переместить папку в другую категорию.");
+        return;
+    }
+
+    const { error } = await db
+        .from("folders")
+        .update({
+            parent_id: targetFolderId
+        })
+        .eq("id", folderId);
+
+    if (error) {
+        console.error(error);
+        alert("Не удалось переместить папку.");
+        return;
+    }
+
+    await reloadClipLib();
+}
+
+async function moveAsset(assetId, targetFolderId) {
+    const asset = assets.find(item => item.id === assetId);
+
+    if (!asset) return;
+
+    const target = getFolderById(targetFolderId);
+
+    if (target && target.category !== asset.type) {
+        alert("Нельзя переместить файл в другую категорию.");
+        return;
+    }
+
+    const { error } = await db
+        .from("assets")
+        .update({
+            folder_id: targetFolderId
+        })
+        .eq("id", assetId);
+
+    if (error) {
+        console.error(error);
+        alert("Не удалось переместить файл.");
+        return;
+    }
+
+    await reloadClipLib();
+}
+
+/* Перемещение в корень */
+
+const dropArea = document.getElementById("dropArea");
+
+if (dropArea) {
+    dropArea.addEventListener("dragover", event => {
+        event.preventDefault();
+
+        if (draggedItem) {
+            dropArea.classList.add("drag-over");
+        }
+    });
+
+    dropArea.addEventListener("dragleave", event => {
+        if (!dropArea.contains(event.relatedTarget)) {
+            dropArea.classList.remove("drag-over");
+        }
+    });
+
+    dropArea.addEventListener("drop", async event => {
+        event.preventDefault();
+
+        dropArea.classList.remove("drag-over");
+
+        if (!draggedItem) return;
+
+        if (draggedItem.kind === "folder") {
+            const { error } = await db
+                .from("folders")
+                .update({ parent_id: null })
+                .eq("id", draggedItem.id);
+
+            if (error) console.error(error);
+        }
+
+        if (draggedItem.kind === "asset") {
+            const { error } = await db
+                .from("assets")
+                .update({ folder_id: null })
+                .eq("id", draggedItem.id);
+
+            if (error) console.error(error);
+        }
+
+        draggedItem = null;
+        await reloadClipLib();
+    });
+}
+
+/* Обновление интерфейса */
+
+async function reloadClipLib() {
+    await loadData();
+    render();
+}
+
 
 // ========================================
 // DATA
