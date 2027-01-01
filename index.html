@@ -578,14 +578,6 @@ const SUPABASE_URL = "https://ieiznykzxugsljtewgmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2DvK_4a6Gw6soB2a7hYO5A_9Y6nKK1G";
 const BUCKET = "media";
 
-if (
-    SUPABASE_URL.includes("ClipLib") ||
-    SUPABASE_KEY.includes("ClipLib")
-) {
-    document.getElementById("authMessage").textContent =
-        "Сначала укажи SUPABASE_URL и SUPABASE_KEY в коде.";
-}
-
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY,
