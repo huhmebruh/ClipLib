@@ -1426,57 +1426,69 @@ window.handleUpload = async function(event) {
 };
 
 async function uploadFileList(fileList) {
-
-    if(!user) return;
+    if (!user) return;
 
     const files = Array.from(fileList);
 
-    if(!files.length) return;
+    if (!files.length) return;
 
     let success = 0;
 
-    for(const file of files) {
-
+    for (const file of files) {
         let type = "other";
 
-        if(file.type.startsWith("audio/")) type = "audio";
-        if(file.type.startsWith("video/")) type = "video";
-        if(file.type.startsWith("image/")) type = "image";
+        if (file.type.startsWith("audio/")) type = "audio";
+        if (file.type.startsWith("video/")) type = "video";
+        if (file.type.startsWith("image/")) type = "image";
 
         const folder = currentFolder
             ? getFolderById(currentFolder)
             : null;
 
-        if(folder && folder.category !== type) {
+        if (folder && folder.category !== type) {
             notify("Файл не подходит для этой категории: " + file.name);
             continue;
         }
 
-        const path = user.id + "/" +
-            crypto.randomUUID() + "_" + file.name;
+        // Безопасное имя для Supabase Storage
+        const extension = file.name.includes(".")
+            ? file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "")
+            : "";
 
-        const {error} = await db.storage
+        const safeName =
+            crypto.randomUUID() +
+            (extension ? "." + extension : "");
+
+        const path = user.id + "/" + safeName;
+
+        const { error } = await db.storage
             .from(BUCKET)
-            .upload(path,file);
+            .upload(path, file, {
+                upsert: false
+            });
 
-        if(error) {
-            notify(error.message);
+        if (error) {
+            console.error("Upload error:", error);
+            notify("Ошибка загрузки " + file.name + ": " + error.message);
             continue;
         }
 
-        const {error:insertError} = await db.from("assets").insert({
-            user_id:user.id,
-            folder_id:currentFolder,
-            name:file.name,
-            storage_path:path,
-            mime_type:file.type,
-            type,
-            size:file.size
-        });
+        const { error: insertError } = await db
+            .from("assets")
+            .insert({
+                user_id: user.id,
+                folder_id: currentFolder,
+                name: file.name,
+                storage_path: path,
+                mime_type: file.type,
+                type,
+                size: file.size
+            });
 
-        if(insertError) {
+        if (insertError) {
             await db.storage.from(BUCKET).remove([path]);
-            notify(insertError.message);
+            console.error(insertError);
+            notify("Ошибка сохранения информации о файле: " + file.name);
         } else {
             success++;
         }
@@ -1484,9 +1496,7 @@ async function uploadFileList(fileList) {
 
     await refresh();
 
-    if(success) {
-        notify("Загружено файлов: " + success);
-    }
+    notify("Успешно загружено: " + success + " из " + files.length);
 }
 
 // ========================================
