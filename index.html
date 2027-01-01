@@ -781,49 +781,80 @@ function toggleAuth() {
     document.getElementById("authMessage").textContent = "";
 }
 
+
 async function authenticate() {
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
+    const email = document
+        .getElementById("authEmail")
+        .value.trim()
+        .toLowerCase();
+
+    const password = document
+        .getElementById("authPassword")
+        .value;
+
     const message = document.getElementById("authMessage");
+    const button = document.getElementById("authButton");
 
     if (!email || !password) {
-        message.textContent = "Заполни все поля.";
+        message.textContent = "Заполни email и пароль.";
         return;
     }
 
+    button.disabled = true;
     message.textContent = "Подождите...";
 
-    let result;
+    try {
+        const request = authMode === "signup"
+            ? db.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo:
+                        location.origin + location.pathname
+                }
+            })
+            : db.auth.signInWithPassword({
+                email,
+                password
+            });
 
-    if (authMode === "signup") {
-        result = await db.auth.signUp({
-            email,
-            password,
-            options: {
-                emailRedirectTo: location.origin + location.pathname
-            }
+        const timeout = new Promise((_, reject) => {
+            setTimeout(() => {
+                reject(new Error(
+                    "Превышено время ожидания Supabase. Проверь подключение."
+                ));
+            }, 15000);
         });
-    } else {
-        result = await db.auth.signInWithPassword({
-            email,
-            password
-        });
-    }
 
-    if (result.error) {
-        message.textContent = result.error.message;
-        return;
-    }
+        const result = await Promise.race([request, timeout]);
 
-    if (authMode === "signup" && !result.data.session) {
+        if (result.error) {
+            throw result.error;
+        }
+
+        if (authMode === "signup" && !result.data.session) {
+            message.textContent =
+                "Аккаунт создан. Подтверди электронную почту.";
+            return;
+        }
+
+        if (!result.data.session) {
+            throw new Error("Supabase не вернул сессию.");
+        }
+
+        currentUser = result.data.user;
+
+        await initializeApp();
+
+    } catch (error) {
+        console.error("ClipLib authentication error:", error);
+
         message.textContent =
-            "Аккаунт создан. Подтверди email, затем войди.";
-        return;
+            "Ошибка: " + (error.message || "Неизвестная ошибка");
+
+    } finally {
+        button.disabled = false;
     }
-
-    currentUser = result.data.user;
-
-    await initializeApp();
 }
 
 async function logout() {
