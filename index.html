@@ -3,9 +3,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClipLib</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -17,6 +16,8 @@
     --muted:#999;
     --border:#383838;
     --hover:#303030;
+    --selected:#343c4b;
+    --accent:#b9c9e6;
 }
 
 body.light {
@@ -27,9 +28,11 @@ body.light {
     --muted:#777;
     --border:#ddd;
     --hover:#e6e6e6;
+    --selected:#dce7fa;
+    --accent:#435e8d;
 }
 
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 
 body {
     margin:0;
@@ -39,9 +42,14 @@ body {
     min-height:100vh;
 }
 
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-.hidden { display:none!important; }
+button,input,select {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+
+button:disabled {
+    opacity:.5;
+    cursor:wait;
+}
 
 .auth-screen {
     min-height:100vh;
@@ -60,22 +68,15 @@ button { cursor:pointer; }
     padding:35px;
 }
 
-.logo {
-    font-size:34px;
-    margin-bottom:5px;
-}
-
-.subtitle {
-    color:var(--muted);
-    margin-bottom:25px;
-}
+.logo {font-size:34px}
+.subtitle {color:var(--muted);margin:5px 0 25px}
 
 .auth-box input {
     width:100%;
     padding:13px;
     margin:7px 0;
-    color:var(--text);
     background:var(--bg);
+    color:var(--text);
     border:1px solid var(--border);
     border-radius:5px;
 }
@@ -85,14 +86,9 @@ button { cursor:pointer; }
     padding:12px;
     margin-top:10px;
     border:1px solid var(--border);
+    border-radius:5px;
     background:var(--text);
     color:var(--bg);
-    border-radius:5px;
-}
-
-.auth-box button:disabled {
-    opacity:.5;
-    cursor:wait;
 }
 
 .auth-switch {
@@ -113,23 +109,23 @@ button { cursor:pointer; }
 }
 
 .sidebar {
-    width:240px;
-    min-width:240px;
+    width:255px;
+    min-width:255px;
     background:var(--panel);
     border-right:1px solid var(--border);
-    padding:20px 12px;
+    padding:18px 12px;
     display:flex;
     flex-direction:column;
 }
 
 .sidebar-logo {
-    font-size:28px;
-    padding:8px 10px 25px;
+    font-size:29px;
+    padding:8px 10px 24px;
 }
 
 .nav-button {
-    width:100%;
     display:block;
+    width:100%;
     text-align:left;
     background:transparent;
     border:0;
@@ -144,7 +140,53 @@ button { cursor:pointer; }
     background:var(--hover);
 }
 
-.sidebar-bottom { margin-top:auto; }
+.tree-heading {
+    color:var(--muted);
+    padding:18px 10px 8px;
+    font-size:14px;
+}
+
+.tree {
+    overflow-y:auto;
+    max-height:50vh;
+}
+
+.tree-row {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:7px 5px;
+    border-radius:5px;
+    cursor:pointer;
+    min-width:0;
+}
+
+.tree-row:hover {background:var(--hover)}
+.tree-row.active {background:var(--selected)}
+
+.tree-toggle {
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    width:19px;
+    flex-shrink:0;
+    padding:2px;
+}
+
+.tree-name {
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    flex:1;
+}
+
+.tree-children {
+    margin-left:12px;
+    border-left:1px solid var(--border);
+    padding-left:5px;
+}
+
+.sidebar-bottom {margin-top:auto}
 
 .main {
     flex:1;
@@ -158,7 +200,7 @@ button { cursor:pointer; }
     align-items:center;
     gap:12px;
     flex-wrap:wrap;
-    margin-bottom:25px;
+    margin-bottom:22px;
 }
 
 .topbar h1 {
@@ -181,25 +223,25 @@ button { cursor:pointer; }
     padding:9px 13px;
 }
 
-.btn:hover { background:var(--hover); }
+.btn:hover {background:var(--hover)}
 
 .btn.primary {
     background:var(--text);
     color:var(--bg);
 }
 
-.btn:disabled { opacity:.5; }
+.btn.danger {border-color:#9c5555}
 
 .breadcrumbs {
     display:flex;
     gap:8px;
     flex-wrap:wrap;
     color:var(--muted);
-    margin-bottom:20px;
+    margin-bottom:18px;
 }
 
-.breadcrumbs span { cursor:pointer; }
-.breadcrumbs span:hover { color:var(--text); }
+.breadcrumbs span {cursor:pointer}
+.breadcrumbs span:hover {color:var(--text)}
 
 .section-title {
     font-size:20px;
@@ -219,7 +261,9 @@ button { cursor:pointer; }
     background:var(--panel);
     border:1px solid var(--border);
     border-radius:8px;
-    transition:.15s;
+    transition:.12s;
+    position:relative;
+    cursor:pointer;
 }
 
 .file-card:hover {
@@ -227,17 +271,34 @@ button { cursor:pointer; }
     transform:translateY(-2px);
 }
 
+.file-card.selected {
+    background:var(--selected);
+    border:2px solid var(--accent);
+    box-shadow:0 0 0 1px var(--accent);
+}
+
 .file-card.dragging,
-.folder-card.dragging { opacity:.35; }
+.folder-card.dragging {opacity:.35}
 
 .drag-over {
-    outline:2px dashed var(--muted)!important;
-    background:var(--hover)!important;
+    outline:2px dashed var(--accent)!important;
+    background:var(--selected)!important;
+}
+
+.select-check {
+    position:absolute;
+    top:9px;
+    left:9px;
+    width:21px;
+    height:21px;
+    z-index:2;
+    accent-color:var(--accent);
+    cursor:pointer;
 }
 
 .preview {
     width:100%;
-    height:125px;
+    height:135px;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -252,9 +313,9 @@ button { cursor:pointer; }
     object-fit:cover;
 }
 
-.file-icon { font-size:43px; }
+.file-icon {font-size:45px}
 
-.file-info { padding:11px; }
+.file-info {padding:11px}
 
 .file-name {
     font-size:16px;
@@ -276,7 +337,6 @@ button { cursor:pointer; }
 .file-actions button {
     flex:1;
     padding:6px;
-    font-size:13px;
     background:var(--panel2);
     color:var(--text);
     border:1px solid var(--border);
@@ -286,7 +346,7 @@ button { cursor:pointer; }
 .folder-card {
     display:flex;
     align-items:center;
-    gap:12px;
+    gap:10px;
     padding:14px;
     background:var(--panel);
     border:1px solid var(--border);
@@ -295,29 +355,43 @@ button { cursor:pointer; }
     min-width:0;
 }
 
-.folder-card:hover { background:var(--hover); }
+.folder-card:hover {background:var(--hover)}
+.folder-card.drag-over {outline:2px dashed var(--accent)}
 
-.folder-icon { font-size:26px; }
-
-.folder-name {
-    overflow-wrap:anywhere;
-    flex:1;
-}
+.folder-icon {font-size:26px}
+.folder-name {flex:1;overflow-wrap:anywhere}
 
 .drop-zone {
     border:2px dashed var(--border);
     border-radius:9px;
-    padding:30px;
+    padding:27px;
     text-align:center;
     color:var(--muted);
     margin:20px 0;
+    transition:.15s;
 }
 
 .drop-zone.drag-over {
-    border-color:var(--text);
-    background:var(--hover);
+    border-color:var(--accent);
+    background:var(--selected);
     color:var(--text);
 }
+
+.toolbar {
+    display:none;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:11px;
+    border-radius:7px;
+    margin-bottom:18px;
+}
+
+.toolbar.visible {display:flex}
+
+.selection-count {margin-right:auto}
 
 .player {
     background:var(--panel);
@@ -333,13 +407,8 @@ button { cursor:pointer; }
     overflow-wrap:anywhere;
 }
 
-.player video {
-    width:100%;
-    max-height:480px;
-    background:#000;
-}
-
-.player audio { width:100%; }
+.player video {width:100%;max-height:480px;background:#000}
+.player audio {width:100%}
 
 .player-controls {
     display:flex;
@@ -358,11 +427,9 @@ button { cursor:pointer; }
     padding:8px;
 }
 
-.player-controls input { accent-color:var(--muted); }
-
-.player-progress { width:100%; }
-
-.player-time { color:var(--muted); }
+.player-controls input {accent-color:var(--accent)}
+.player-progress {width:100%}
+.player-time {color:var(--muted)}
 
 .modal {
     position:fixed;
@@ -381,7 +448,7 @@ button { cursor:pointer; }
     padding:20px;
     border-radius:9px;
     width:100%;
-    max-width:700px;
+    max-width:800px;
     max-height:90vh;
     overflow:auto;
 }
@@ -389,7 +456,7 @@ button { cursor:pointer; }
 .modal-content img,
 .modal-content video {
     max-width:100%;
-    max-height:65vh;
+    max-height:70vh;
 }
 
 .status {
@@ -415,7 +482,7 @@ button { cursor:pointer; }
 .progress-bar {
     height:100%;
     width:0%;
-    background:var(--text);
+    background:var(--accent);
 }
 
 .empty {
@@ -423,10 +490,10 @@ button { cursor:pointer; }
     padding:20px 5px;
 }
 
-@media(max-width:700px) {
+@media(max-width:750px) {
     .sidebar {
-        width:65px;
-        min-width:65px;
+        width:68px;
+        min-width:68px;
         padding:10px 5px;
     }
 
@@ -445,7 +512,8 @@ button { cursor:pointer; }
         padding:10px 3px;
     }
 
-    .main { padding:15px; }
+    .tree-heading,.tree {display:none}
+    .main {padding:14px}
 
     .file-grid {
         grid-template-columns:repeat(auto-fill,minmax(135px,1fr));
@@ -456,16 +524,13 @@ button { cursor:pointer; }
 
 <body>
 
-<!-- AUTHENTICATION -->
-
 <div id="authScreen" class="auth-screen">
     <div class="auth-box">
         <div class="logo">ClipLib</div>
         <div class="subtitle">Your personal media cloud</div>
 
-        <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
-
-        <input id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password">
+        <input id="authEmail" type="email" placeholder="Email">
+        <input id="authPassword" type="password" placeholder="Пароль">
 
         <button id="authButton" onclick="authenticate()">Войти</button>
 
@@ -477,32 +542,28 @@ button { cursor:pointer; }
     </div>
 </div>
 
-<!-- APPLICATION -->
-
 <div id="app" class="app hidden">
 
     <aside class="sidebar">
         <div class="sidebar-logo">ClipLib</div>
 
-        <button class="nav-button active" data-category="all" onclick="setCategory('all')">
-            ◫ Все файлы
-        </button>
+        <button class="nav-button active" data-category="all"
+            onclick="setCategory('all')">◫ Все файлы</button>
 
-        <button class="nav-button" data-category="image" onclick="setCategory('image')">
-            ▧ Изображения
-        </button>
+        <button class="nav-button" data-category="image"
+            onclick="setCategory('image')">▧ Изображения</button>
 
-        <button class="nav-button" data-category="video" onclick="setCategory('video')">
-            ▷ Видео
-        </button>
+        <button class="nav-button" data-category="video"
+            onclick="setCategory('video')">▷ Видео</button>
 
-        <button class="nav-button" data-category="audio" onclick="setCategory('audio')">
-            ♪ Аудио
-        </button>
+        <button class="nav-button" data-category="audio"
+            onclick="setCategory('audio')">♫ Аудио</button>
 
-        <button class="nav-button" data-category="folders" onclick="setCategory('folders')">
-            ▣ Папки
-        </button>
+        <button class="nav-button" data-category="folders"
+            onclick="setCategory('folders')">▣ Папки</button>
+
+        <div class="tree-heading">ИЕРАРХИЯ</div>
+        <div id="folderTree" class="tree"></div>
 
         <div class="sidebar-bottom">
             <button class="nav-button" onclick="toggleTheme()">◐ Тема</button>
@@ -511,27 +572,30 @@ button { cursor:pointer; }
     </aside>
 
     <main class="main">
-
         <div class="topbar">
             <h1 id="pageTitle">Все файлы</h1>
 
             <div class="actions">
                 <button class="btn" onclick="createFolder()">+ Папка</button>
-                <button class="btn primary" onclick="document.getElementById('fileInput').click()">
+                <button class="btn primary"
+                    onclick="document.getElementById('fileInput').click()">
                     ↑ Загрузить
                 </button>
             </div>
         </div>
 
-        <input
-            id="fileInput"
-            type="file"
-            multiple
-            accept="image/*,video/*,audio/*"
-            hidden
-        >
+        <input id="fileInput" type="file" multiple
+            accept="image/*,video/*,audio/*" hidden>
 
         <div id="breadcrumbs" class="breadcrumbs"></div>
+
+        <div id="selectionToolbar" class="toolbar">
+            <span id="selectionCount" class="selection-count">Выбрано: 0</span>
+            <button class="btn" onclick="selectAll()">Выбрать всё</button>
+            <button class="btn" onclick="bulkMove()">Переместить</button>
+            <button class="btn danger" onclick="bulkDelete()">Удалить</button>
+            <button class="btn" onclick="clearSelection()">Снять выделение</button>
+        </div>
 
         <div id="playerContainer"></div>
 
@@ -554,7 +618,6 @@ button { cursor:pointer; }
         <div id="progressWrap" class="progress-wrap hidden">
             <div id="progressBar" class="progress-bar"></div>
         </div>
-
     </main>
 </div>
 
@@ -570,9 +633,9 @@ button { cursor:pointer; }
 <script>
 "use strict";
 
-/* ==========================================
+/* =========================================
    CONFIGURATION
-========================================== */
+========================================= */
 
 const SUPABASE_URL = "https://ieiznykzxugsljtewgmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_2DvK_4a6Gw6soB2a7hYO5A_9Y6nKK1G";
@@ -583,16 +646,16 @@ const db = window.supabase.createClient(
     SUPABASE_KEY,
     {
         auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
+            persistSession:true,
+            autoRefreshToken:true,
+            detectSessionInUrl:true
         }
     }
 );
 
-/* ==========================================
+/* =========================================
    STATE
-========================================== */
+========================================= */
 
 let currentUser = null;
 let currentCategory = "all";
@@ -603,16 +666,19 @@ let assets = [];
 
 let draggedItem = null;
 let authMode = "login";
-let activePlayer = null;
 let authBusy = false;
+let activePlayer = null;
 
-/* ==========================================
-   GENERAL HELPERS
-========================================== */
+const selectedAssets = new Set();
+const expandedFolders = new Set();
+const signedCache = new Map();
+
+/* =========================================
+   HELPERS
+========================================= */
 
 function notify(message) {
     const box = document.getElementById("status");
-
     box.textContent = message;
     box.classList.remove("hidden");
 
@@ -620,31 +686,7 @@ function notify(message) {
 
     box._timer = setTimeout(() => {
         box.classList.add("hidden");
-    }, 4000);
-}
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#039;"
-    })[char]);
-}
-
-function withTimeout(promise, ms, message) {
-    let timer;
-
-    const timeout = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-            reject(new Error(message));
-        }, ms);
-    });
-
-    return Promise.race([promise, timeout]).finally(() => {
-        clearTimeout(timer);
-    });
+    },5000);
 }
 
 function formatSize(bytes) {
@@ -658,7 +700,7 @@ function formatSize(bytes) {
 }
 
 function safeName(name) {
-    return name.replace(/[\/\\]/g, "_").replace(/\s+/g, "_");
+    return name.replace(/[\/\\]/g,"_").replace(/\s+/g,"_");
 }
 
 function extension(name) {
@@ -672,31 +714,28 @@ function detectType(file) {
 
     const ext = extension(file.name);
 
-    if (["jpg","jpeg","png","gif","webp","bmp","svg","avif"].includes(ext)) {
+    if (["jpg","jpeg","png","gif","webp","bmp","svg","avif"].includes(ext))
         return "image";
-    }
 
-    if (["mp4","webm","mov","m4v","ogv","mkv"].includes(ext)) {
+    if (["mp4","webm","mov","m4v","ogv","mkv"].includes(ext))
         return "video";
-    }
 
-    if (["mp3","wav","ogg","m4a","aac","flac","opus"].includes(ext)) {
+    if (["mp3","wav","ogg","m4a","aac","flac","opus"].includes(ext))
         return "audio";
-    }
 
     return null;
 }
 
 function getFolder(id) {
-    return folders.find(folder => folder.id === id);
+    return folders.find(x => x.id === id);
 }
 
 function getAsset(id) {
-    return assets.find(asset => asset.id === id);
+    return assets.find(x => x.id === id);
 }
 
-function getAssetUrl(path) {
-    return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+function assetPath(asset) {
+    return asset.storage_path || asset.file_path;
 }
 
 function makePath(filename) {
@@ -704,9 +743,55 @@ function makePath(filename) {
         crypto.randomUUID() + "_" + safeName(filename);
 }
 
-/* ==========================================
-   AUTHENTICATION
-========================================== */
+function getChildren(parentId) {
+    return folders.filter(f =>
+        (f.parent_id || null) === (parentId || null)
+    );
+}
+
+function isDescendant(folderId,ancestorId) {
+    let current = getFolder(folderId);
+    let visited = new Set();
+
+    while (current && current.parent_id) {
+        if (current.parent_id === ancestorId) return true;
+        if (visited.has(current.id)) return true;
+
+        visited.add(current.id);
+        current = getFolder(current.parent_id);
+    }
+
+    return false;
+}
+
+/* Signed URLs for private bucket */
+
+async function getAssetUrl(path) {
+    if (!path) throw new Error("У файла отсутствует путь.");
+
+    const cached = signedCache.get(path);
+
+    if (cached && cached.expires > Date.now()) {
+        return cached.url;
+    }
+
+    const {data,error} = await db.storage
+        .from(BUCKET)
+        .createSignedUrl(path,3600);
+
+    if (error) throw error;
+
+    signedCache.set(path,{
+        url:data.signedUrl,
+        expires:Date.now()+3500000
+    });
+
+    return data.signedUrl;
+}
+
+/* =========================================
+   AUTH
+========================================= */
 
 function toggleAuth() {
     authMode = authMode === "login" ? "signup" : "login";
@@ -719,30 +804,20 @@ function toggleAuth() {
             ? "Нет аккаунта? Создать"
             : "Уже есть аккаунт? Войти";
 
-    document.getElementById("authPassword").autocomplete =
-        authMode === "login" ? "current-password" : "new-password";
-
     document.getElementById("authMessage").textContent = "";
 }
 
 async function authenticate() {
     if (authBusy) return;
 
-    const email = document.getElementById("authEmail")
-        .value.trim().toLowerCase();
-
+    const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
 
-    const message = document.getElementById("authMessage");
     const button = document.getElementById("authButton");
+    const message = document.getElementById("authMessage");
 
     if (!email || !password) {
         message.textContent = "Заполни email и пароль.";
-        return;
-    }
-
-    if (password.length < 6) {
-        message.textContent = "Пароль должен содержать минимум 6 символов.";
         return;
     }
 
@@ -754,43 +829,29 @@ async function authenticate() {
         let result;
 
         if (authMode === "signup") {
-            result = await withTimeout(
-                db.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        emailRedirectTo:
-                            location.origin + location.pathname
-                    }
-                }),
-                20000,
-                "Supabase не ответил за 20 секунд."
-            );
+            result = await db.auth.signUp({
+                email,
+                password,
+                options:{
+                    emailRedirectTo:location.origin + location.pathname
+                }
+            });
 
             if (result.error) throw result.error;
 
             if (!result.data.session) {
                 message.textContent =
-                    "Аккаунт создан. Проверь почту и подтверди адрес, затем войди.";
-
+                    "Аккаунт создан. Подтверди почту, затем войди.";
                 return;
             }
 
         } else {
-            result = await withTimeout(
-                db.auth.signInWithPassword({
-                    email,
-                    password
-                }),
-                20000,
-                "Supabase не ответил за 20 секунд. Проверь соединение."
-            );
+            result = await db.auth.signInWithPassword({
+                email,
+                password
+            });
 
             if (result.error) throw result.error;
-
-            if (!result.data.session) {
-                throw new Error("Supabase не вернул сессию.");
-            }
         }
 
         currentUser = result.data.user;
@@ -798,10 +859,8 @@ async function authenticate() {
         await initializeApp();
 
     } catch (error) {
-        console.error("Authentication error:", error);
-
-        message.textContent =
-            "Ошибка: " + (error.message || "Неизвестная ошибка");
+        console.error(error);
+        message.textContent = "Ошибка: " + error.message;
 
     } finally {
         authBusy = false;
@@ -810,15 +869,13 @@ async function authenticate() {
 }
 
 async function logout() {
-    try {
-        await db.auth.signOut();
-    } catch (error) {
-        console.error(error);
-    }
+    await db.auth.signOut();
 
     currentUser = null;
     folders = [];
     assets = [];
+
+    selectedAssets.clear();
 
     if (activePlayer) {
         activePlayer.pause();
@@ -831,42 +888,30 @@ async function logout() {
 
 async function checkSession() {
     try {
-        const result = await withTimeout(
-            db.auth.getSession(),
-            15000,
-            "Не удалось подключиться к Supabase."
-        );
+        const {data,error} = await db.auth.getSession();
 
-        if (result.error) throw result.error;
+        if (error) throw error;
 
-        if (result.data.session) {
-            currentUser = result.data.session.user;
+        if (data.session) {
+            currentUser = data.session.user;
             await initializeApp();
         }
 
     } catch (error) {
-        console.error("Session error:", error);
+        console.error(error);
 
         document.getElementById("authMessage").textContent =
-            "Не удалось проверить сессию: " + error.message;
+            "Ошибка сессии: " + error.message;
     }
 }
 
-/* ==========================================
-   APP INITIALIZATION
-========================================== */
+/* =========================================
+   INITIALIZATION
+========================================= */
 
 async function initializeApp() {
-    if (!currentUser) {
-        throw new Error("Пользователь не авторизован.");
-    }
-
     try {
-        await withTimeout(
-            loadData(),
-            20000,
-            "Не удалось загрузить данные хранилища."
-        );
+        await loadData();
 
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("app").classList.remove("hidden");
@@ -874,33 +919,35 @@ async function initializeApp() {
         render();
 
     } catch (error) {
-        console.error("Initialization error:", error);
-
+        console.error(error);
         document.getElementById("authMessage").textContent =
-            "Вход выполнен, но данные не загрузились: " + error.message;
-
-        notify("Ошибка загрузки хранилища");
+            "Ошибка загрузки данных: " + error.message;
     }
 }
 
 async function loadData() {
-    const [folderResult, assetResult] = await Promise.all([
+    const [f,a] = await Promise.all([
         db.from("folders")
             .select("*")
-            .eq("user_id", currentUser.id)
+            .eq("user_id",currentUser.id)
             .order("name"),
 
         db.from("assets")
             .select("*")
-            .eq("user_id", currentUser.id)
-            .order("created_at", { ascending: false })
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false})
     ]);
 
-    if (folderResult.error) throw folderResult.error;
-    if (assetResult.error) throw assetResult.error;
+    if (f.error) throw f.error;
+    if (a.error) throw a.error;
 
-    folders = folderResult.data || [];
-    assets = assetResult.data || [];
+    folders = f.data || [];
+    assets = a.data || [];
+
+    // Удаляем из выделения файлы, которых больше нет
+    for (const id of selectedAssets) {
+        if (!getAsset(id)) selectedAssets.delete(id);
+    }
 }
 
 async function refresh() {
@@ -908,13 +955,15 @@ async function refresh() {
     render();
 }
 
-/* ==========================================
+/* =========================================
    NAVIGATION
-========================================== */
+========================================= */
 
 function setCategory(category) {
     currentCategory = category;
     currentFolder = null;
+
+    selectedAssets.clear();
 
     const titles = {
         all:"Все файлы",
@@ -926,7 +975,7 @@ function setCategory(category) {
 
     document.getElementById("pageTitle").textContent = titles[category];
 
-    document.querySelectorAll(".nav-button[data-category]").forEach(button => {
+    document.querySelectorAll("[data-category]").forEach(button => {
         button.classList.toggle(
             "active",
             button.dataset.category === category
@@ -941,7 +990,11 @@ function openFolder(id) {
     if (!folder) return;
 
     currentFolder = id;
-    currentCategory = folder.category;
+    currentCategory = folder.category === "all"
+        ? "all"
+        : folder.category;
+
+    selectedAssets.clear();
 
     document.getElementById("pageTitle").textContent = folder.name;
 
@@ -951,16 +1004,6 @@ function openFolder(id) {
 function renderBreadcrumbs() {
     const root = document.getElementById("breadcrumbs");
     root.innerHTML = "";
-
-    if (!currentFolder) return;
-
-    const chain = [];
-    let folder = getFolder(currentFolder);
-
-    while (folder) {
-        chain.unshift(folder);
-        folder = getFolder(folder.parent_id);
-    }
 
     const home = document.createElement("span");
     home.textContent = "Главная";
@@ -972,9 +1015,19 @@ function renderBreadcrumbs() {
 
     root.appendChild(home);
 
+    if (!currentFolder) return;
+
+    const chain = [];
+    let folder = getFolder(currentFolder);
+
+    while (folder) {
+        chain.unshift(folder);
+        folder = getFolder(folder.parent_id);
+    }
+
     chain.forEach(item => {
         const separator = document.createElement("span");
-        separator.textContent = " / ";
+        separator.textContent = "/";
         root.appendChild(separator);
 
         const element = document.createElement("span");
@@ -989,33 +1042,180 @@ function renderBreadcrumbs() {
     });
 }
 
-/* ==========================================
+/* =========================================
+   FOLDER TREE
+========================================= */
+
+function renderFolderTree() {
+    const container = document.getElementById("folderTree");
+    container.innerHTML = "";
+
+    const root = document.createElement("div");
+    root.className = "tree-row";
+
+    root.textContent = "▣ Все папки";
+    root.onclick = () => {
+        currentFolder = null;
+        currentCategory = "all";
+        render();
+    };
+
+    container.appendChild(root);
+
+    function build(parentId,depth) {
+        const children = getChildren(parentId);
+
+        children.forEach(folder => {
+            const wrapper = document.createElement("div");
+
+            const row = document.createElement("div");
+            row.className = "tree-row";
+
+            if (folder.id === currentFolder) {
+                row.classList.add("active");
+            }
+
+            const subfolders = getChildren(folder.id);
+            const hasChildren = subfolders.length > 0;
+
+            const toggle = document.createElement("button");
+            toggle.className = "tree-toggle";
+            toggle.textContent = hasChildren
+                ? (expandedFolders.has(folder.id) ? "▾" : "▸")
+                : "·";
+
+            toggle.onclick = event => {
+                event.stopPropagation();
+
+                if (expandedFolders.has(folder.id)) {
+                    expandedFolders.delete(folder.id);
+                } else {
+                    expandedFolders.add(folder.id);
+                }
+
+                renderFolderTree();
+            };
+
+            const name = document.createElement("span");
+            name.className = "tree-name";
+            name.textContent = "▣ " + folder.name;
+
+            row.append(toggle,name);
+            row.onclick = () => openFolder(folder.id);
+
+            row.draggable = true;
+
+            row.addEventListener("dragstart",event => {
+                startDrag(event,"folder",folder.id);
+            });
+
+            row.addEventListener("dragend",finishDrag);
+
+            bindFolderDrop(row,folder);
+
+            wrapper.appendChild(row);
+
+            if (hasChildren && expandedFolders.has(folder.id)) {
+                const childBox = document.createElement("div");
+                childBox.className = "tree-children";
+
+                buildInto(childBox,folder.id,depth+1);
+                wrapper.appendChild(childBox);
+            }
+
+            container.appendChild(wrapper);
+        });
+    }
+
+    function buildInto(parent,parentId,depth) {
+        getChildren(parentId).forEach(folder => {
+            const wrapper = document.createElement("div");
+            const row = document.createElement("div");
+
+            row.className = "tree-row";
+
+            if (folder.id === currentFolder) {
+                row.classList.add("active");
+            }
+
+            const children = getChildren(folder.id);
+
+            const toggle = document.createElement("button");
+            toggle.className = "tree-toggle";
+            toggle.textContent = children.length
+                ? (expandedFolders.has(folder.id) ? "▾" : "▸")
+                : "·";
+
+            toggle.onclick = event => {
+                event.stopPropagation();
+
+                if (expandedFolders.has(folder.id)) {
+                    expandedFolders.delete(folder.id);
+                } else {
+                    expandedFolders.add(folder.id);
+                }
+
+                renderFolderTree();
+            };
+
+            const name = document.createElement("span");
+            name.className = "tree-name";
+            name.textContent = "▣ " + folder.name;
+
+            row.append(toggle,name);
+            row.onclick = () => openFolder(folder.id);
+
+            row.draggable = true;
+            row.addEventListener("dragstart",event =>
+                startDrag(event,"folder",folder.id)
+            );
+            row.addEventListener("dragend",finishDrag);
+
+            bindFolderDrop(row,folder);
+            wrapper.appendChild(row);
+
+            if (children.length && expandedFolders.has(folder.id)) {
+                const nested = document.createElement("div");
+                nested.className = "tree-children";
+
+                buildInto(nested,folder.id,depth+1);
+                wrapper.appendChild(nested);
+            }
+
+            parent.appendChild(wrapper);
+        });
+    }
+
+    build(null,0);
+}
+
+/* =========================================
    FOLDERS
-========================================== */
+========================================= */
 
 async function createFolder() {
     const name = prompt("Название папки:");
-
     if (!name || !name.trim()) return;
 
     let category = currentCategory;
 
     if (!["image","video","audio"].includes(category)) {
-        category = "image";
+        category = "all";
     }
 
-    const result = await db.from("folders").insert({
+    const {error} = await db.from("folders").insert({
         user_id:currentUser.id,
         name:name.trim(),
         parent_id:currentFolder,
         category
     });
 
-    if (result.error) {
-        console.error(result.error);
-        notify("Ошибка создания папки: " + result.error.message);
+    if (error) {
+        notify("Ошибка создания: " + error.message);
         return;
     }
+
+    if (currentFolder) expandedFolders.add(currentFolder);
 
     await refresh();
 }
@@ -1024,11 +1224,10 @@ async function renameFolder(id) {
     const folder = getFolder(id);
     if (!folder) return;
 
-    const name = prompt("Новое название:", folder.name);
-
+    const name = prompt("Новое название:",folder.name);
     if (!name || !name.trim()) return;
 
-    const { error } = await db.from("folders")
+    const {error} = await db.from("folders")
         .update({name:name.trim()})
         .eq("id",id)
         .eq("user_id",currentUser.id);
@@ -1042,12 +1241,11 @@ async function renameFolder(id) {
 }
 
 function collectFolderIds(id) {
-    let result = [id];
+    const result = [id];
 
-    folders.filter(folder => folder.parent_id === id)
-        .forEach(folder => {
-            result = result.concat(collectFolderIds(folder.id));
-        });
+    folders.filter(f => f.parent_id === id).forEach(child => {
+        result.push(...collectFolderIds(child.id));
+    });
 
     return result;
 }
@@ -1056,42 +1254,43 @@ async function deleteFolder(id) {
     const folder = getFolder(id);
     if (!folder) return;
 
-    if (!confirm("Удалить папку «" + folder.name + "» со всем содержимым?")) {
-        return;
-    }
+    if (!confirm("Удалить папку и всё её содержимое?")) return;
 
     const ids = collectFolderIds(id);
-    const related = assets.filter(asset => ids.includes(asset.folder_id));
 
-    for (const asset of related) {
-        await deleteAssetData(asset);
-    }
+    try {
+        const related = assets.filter(a => ids.includes(a.folder_id));
 
-    const { error } = await db.from("folders")
-        .delete()
-        .eq("user_id",currentUser.id)
-        .in("id",ids);
+        for (const asset of related) {
+            await deleteAssetData(asset);
+        }
 
-    if (error) {
+        const {error} = await db.from("folders")
+            .delete()
+            .eq("user_id",currentUser.id)
+            .in("id",ids);
+
+        if (error) throw error;
+
+        if (ids.includes(currentFolder)) currentFolder = null;
+
+        await refresh();
+
+    } catch (error) {
         notify("Ошибка удаления папки: " + error.message);
-        return;
     }
-
-    if (ids.includes(currentFolder)) currentFolder = null;
-
-    await refresh();
 }
 
-/* ==========================================
+/* =========================================
    PREVIEW GENERATION
-========================================== */
+========================================= */
 
 function canvasToBlob(canvas) {
     return new Promise((resolve,reject) => {
         canvas.toBlob(blob => {
             if (blob) resolve(blob);
-            else reject(new Error("Не удалось создать превью"));
-        },"image/jpeg",0.8);
+            else reject(new Error("Не удалось создать миниатюру"));
+        },"image/jpeg",0.82);
     });
 }
 
@@ -1112,8 +1311,8 @@ async function createImagePreview(file) {
         );
 
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1,Math.round(image.naturalWidth * ratio));
-        canvas.height = Math.max(1,Math.round(image.naturalHeight * ratio));
+        canvas.width = Math.max(1,image.naturalWidth*ratio);
+        canvas.height = Math.max(1,image.naturalHeight*ratio);
 
         canvas.getContext("2d").drawImage(
             image,0,0,canvas.width,canvas.height
@@ -1136,16 +1335,31 @@ async function createVideoPreview(file) {
 
     try {
         await new Promise((resolve,reject) => {
-            video.onloadedmetadata = resolve;
-            video.onerror = () => reject(new Error("Не удалось прочитать видео"));
+            const timer = setTimeout(
+                () => reject(new Error("Таймаут чтения видео")),
+                15000
+            );
+
+            video.onloadedmetadata = () => {
+                clearTimeout(timer);
+                resolve();
+            };
+
+            video.onerror = () => {
+                clearTimeout(timer);
+                reject(new Error("Формат видео не поддерживается браузером"));
+            };
+
             video.src = url;
         });
 
-        const seek = Math.min(1,Math.max(0,video.duration / 2));
+        const seek = Number.isFinite(video.duration)
+            ? Math.min(1,video.duration/2)
+            : 0;
 
         await new Promise((resolve,reject) => {
             const timer = setTimeout(
-                () => reject(new Error("Не удалось получить кадр видео")),
+                () => reject(new Error("Не удалось получить кадр")),
                 10000
             );
 
@@ -1165,8 +1379,8 @@ async function createVideoPreview(file) {
         );
 
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1,Math.round(video.videoWidth * ratio));
-        canvas.height = Math.max(1,Math.round(video.videoHeight * ratio));
+        canvas.width = Math.max(1,video.videoWidth*ratio);
+        canvas.height = Math.max(1,video.videoHeight*ratio);
 
         canvas.getContext("2d").drawImage(
             video,0,0,canvas.width,canvas.height
@@ -1198,13 +1412,10 @@ async function createAudioPreview(file) {
     ctx.font = "bold 62px Georgia";
     ctx.fillText("CLIPLIB",350,115);
 
-    ctx.font = "26px Georgia";
+    ctx.font = "24px Georgia";
 
     let name = file.name;
-
-    if (name.length > 35) {
-        name = name.slice(0,32) + "...";
-    }
+    if (name.length > 35) name = name.slice(0,32)+"...";
 
     ctx.fillText(name,350,185);
 
@@ -1212,10 +1423,10 @@ async function createAudioPreview(file) {
     ctx.lineWidth = 3;
 
     for (let i=0;i<70;i++) {
-        const x = 70 + i * 8;
+        const x = 70+i*8;
         const height = 15 + Math.abs(
-            Math.sin(i * 0.48) * Math.cos(i * 0.19)
-        ) * 65;
+            Math.sin(i*.48)*Math.cos(i*.19)
+        )*65;
 
         ctx.beginPath();
         ctx.moveTo(x,280-height);
@@ -1223,7 +1434,7 @@ async function createAudioPreview(file) {
         ctx.stroke();
     }
 
-    return await canvasToBlob(canvas);
+    return canvasToBlob(canvas);
 }
 
 async function createPreview(file,type) {
@@ -1234,14 +1445,19 @@ async function createPreview(file,type) {
     return null;
 }
 
-/* ==========================================
+/* =========================================
    UPLOAD
-========================================== */
+========================================= */
 
 async function uploadFiles(fileList) {
     const files = Array.from(fileList || []);
 
     if (!files.length) return;
+
+    if (!currentUser) {
+        notify("Сначала войди в аккаунт.");
+        return;
+    }
 
     const progressWrap = document.getElementById("progressWrap");
     const progressBar = document.getElementById("progressBar");
@@ -1249,12 +1465,14 @@ async function uploadFiles(fileList) {
     progressWrap.classList.remove("hidden");
 
     let completed = 0;
+    let failed = 0;
 
     for (const file of files) {
         const type = detectType(file);
 
         if (!type) {
-            notify("Неподдерживаемый формат: " + file.name);
+            notify("Неподдерживаемый формат: "+file.name);
+            failed++;
             completed++;
             continue;
         }
@@ -1263,51 +1481,48 @@ async function uploadFiles(fileList) {
         let previewPath = null;
 
         try {
-            notify("Загрузка: " + file.name);
+            notify("Загружается: "+file.name);
 
             originalPath = makePath(file.name);
 
-            const uploadResult = await db.storage.from(BUCKET).upload(
-                originalPath,
-                file,
-                {
+            const {error:uploadError} = await db.storage
+                .from(BUCKET)
+                .upload(originalPath,file,{
                     cacheControl:"3600",
                     upsert:false,
-                    contentType:file.type || undefined
-                }
-            );
+                    contentType:file.type || "application/octet-stream"
+                });
 
-            if (uploadResult.error) throw uploadResult.error;
+            if (uploadError) throw uploadError;
 
+            // Генерация превью
             try {
                 const previewBlob = await createPreview(file,type);
 
                 if (previewBlob) {
                     previewPath =
-                        currentUser.id + "/previews/" +
-                        crypto.randomUUID() + ".jpg";
+                        currentUser.id+"/previews/"+
+                        crypto.randomUUID()+".jpg";
 
-                    const previewResult = await db.storage.from(BUCKET).upload(
-                        previewPath,
-                        previewBlob,
-                        {
+                    const {error:previewError} = await db.storage
+                        .from(BUCKET)
+                        .upload(previewPath,previewBlob,{
                             cacheControl:"3600",
                             upsert:false,
                             contentType:"image/jpeg"
-                        }
-                    );
+                        });
 
-                    if (previewResult.error) {
-                        console.warn(previewResult.error);
+                    if (previewError) {
+                        console.warn(previewError);
                         previewPath = null;
                     }
                 }
-
-            } catch (previewError) {
-                console.warn("Preview error:",previewError);
+            } catch (error) {
+                console.warn("Preview error:",error);
             }
 
-            const insertResult = await db.from("assets").insert({
+            // Сохраняем путь в исходную колонку file_path
+            const {error:insertError} = await db.from("assets").insert({
                 user_id:currentUser.id,
                 name:file.name,
                 file_path:originalPath,
@@ -1318,10 +1533,11 @@ async function uploadFiles(fileList) {
                 size:file.size
             });
 
-            if (insertResult.error) throw insertResult.error;
+            if (insertError) throw insertError;
 
         } catch (error) {
-            console.error(error);
+            console.error("Upload error:",error);
+            failed++;
 
             const cleanup = [originalPath,previewPath].filter(Boolean);
 
@@ -1329,41 +1545,50 @@ async function uploadFiles(fileList) {
                 await db.storage.from(BUCKET).remove(cleanup);
             }
 
-            notify("Ошибка загрузки " + file.name + ": " + error.message);
+            notify("Ошибка загрузки "+file.name+": "+error.message);
         }
 
         completed++;
+
         progressBar.style.width =
-            (completed / files.length * 100) + "%";
+            (completed/files.length*100)+"%";
     }
 
-    await refresh();
+    signedCache.clear();
+
+    try {
+        await refresh();
+    } catch (error) {
+        notify("Файлы загружены, но список не обновился: "+error.message);
+    }
 
     setTimeout(() => {
         progressWrap.classList.add("hidden");
         progressBar.style.width = "0%";
     },1000);
 
-    notify("Загрузка завершена");
+    notify(
+        "Завершено. Успешно: "+(files.length-failed)+
+        ", ошибок: "+failed
+    );
 }
 
-/* ==========================================
+/* =========================================
    FILE OPERATIONS
-========================================== */
+========================================= */
 
 async function deleteAssetData(asset) {
     const paths = [
-        asset.file_path,
+        assetPath(asset),
         asset.thumbnail_path
     ].filter(Boolean);
 
     if (paths.length) {
-        const { error } = await db.storage.from(BUCKET).remove(paths);
-
-        if (error) console.warn("Storage delete error:",error);
+        const {error} = await db.storage.from(BUCKET).remove(paths);
+        if (error) console.warn("Storage delete:",error);
     }
 
-    const { error } = await db.from("assets")
+    const {error} = await db.from("assets")
         .delete()
         .eq("id",asset.id)
         .eq("user_id",currentUser.id);
@@ -1375,14 +1600,15 @@ async function deleteAsset(id) {
     const asset = getAsset(id);
     if (!asset) return;
 
-    if (!confirm("Удалить файл «" + asset.name + "»?")) return;
+    if (!confirm("Удалить файл «"+asset.name+"»?")) return;
 
     try {
         await deleteAssetData(asset);
+        selectedAssets.delete(id);
         await refresh();
         notify("Файл удалён");
     } catch (error) {
-        notify("Ошибка удаления: " + error.message);
+        notify(error.message);
     }
 }
 
@@ -1390,11 +1616,10 @@ async function renameAsset(id) {
     const asset = getAsset(id);
     if (!asset) return;
 
-    const name = prompt("Новое имя:",asset.name);
-
+    const name = prompt("Новое название:",asset.name);
     if (!name || !name.trim()) return;
 
-    const { error } = await db.from("assets")
+    const {error} = await db.from("assets")
         .update({name:name.trim()})
         .eq("id",id)
         .eq("user_id",currentUser.id);
@@ -1412,9 +1637,9 @@ async function downloadAsset(id) {
     if (!asset) return;
 
     try {
-        const { data,error } = await db.storage
+        const {data,error} = await db.storage
             .from(BUCKET)
-            .download(asset.file_path);
+            .download(assetPath(asset));
 
         if (error) throw error;
 
@@ -1431,34 +1656,225 @@ async function downloadAsset(id) {
         setTimeout(() => URL.revokeObjectURL(url),30000);
 
     } catch (error) {
-        notify("Ошибка скачивания: " + error.message);
+        notify("Ошибка скачивания: "+error.message);
     }
 }
 
-/* ==========================================
-   DRAG & DROP
-========================================== */
+/* =========================================
+   MULTI-SELECTION
+========================================= */
 
-function isDescendant(folderId,ancestorId) {
-    let current = getFolder(folderId);
+function toggleSelection(id,force) {
+    const shouldSelect = force === undefined
+        ? !selectedAssets.has(id)
+        : force;
 
-    while (current && current.parent_id) {
-        if (current.parent_id === ancestorId) return true;
-        current = getFolder(current.parent_id);
-    }
+    if (shouldSelect) selectedAssets.add(id);
+    else selectedAssets.delete(id);
 
-    return false;
+    updateSelectionUI();
 }
 
-function startDrag(event,kind,id) {
-    draggedItem = {kind,id};
+function clearSelection() {
+    selectedAssets.clear();
+    render();
+}
 
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData(
-        "text/plain",
-        JSON.stringify(draggedItem)
+function selectAll() {
+    getVisibleAssets().forEach(asset => {
+        selectedAssets.add(asset.id);
+    });
+
+    render();
+}
+
+function getVisibleAssets() {
+    return assets.filter(asset => {
+        if ((asset.folder_id || null) !== (currentFolder || null))
+            return false;
+
+        if (currentCategory === "folders") return false;
+        if (currentCategory === "all") return true;
+
+        return asset.type === currentCategory;
+    });
+}
+
+function updateSelectionUI() {
+    const count = selectedAssets.size;
+
+    const toolbar = document.getElementById("selectionToolbar");
+    toolbar.classList.toggle("visible",count > 0);
+
+    document.getElementById("selectionCount").textContent =
+        "Выбрано: "+count;
+
+    document.querySelectorAll(".file-card[data-id]").forEach(card => {
+        const id = card.dataset.id;
+        card.classList.toggle("selected",selectedAssets.has(id));
+
+        const check = card.querySelector(".select-check");
+        if (check) check.checked = selectedAssets.has(id);
+    });
+}
+
+let lastSelectedIndex = -1;
+
+function handleCardSelection(event,id) {
+    const visible = getVisibleAssets();
+    const index = visible.findIndex(x => x.id === id);
+
+    if (event.shiftKey && lastSelectedIndex >= 0) {
+        const start = Math.min(index,lastSelectedIndex);
+        const end = Math.max(index,lastSelectedIndex);
+
+        if (!event.ctrlKey && !event.metaKey) {
+            selectedAssets.clear();
+        }
+
+        for (let i=start;i<=end;i++) {
+            selectedAssets.add(visible[i].id);
+        }
+
+    } else if (event.ctrlKey || event.metaKey) {
+        toggleSelection(id);
+
+    } else {
+        selectedAssets.clear();
+        selectedAssets.add(id);
+    }
+
+    lastSelectedIndex = index;
+    updateSelectionUI();
+}
+
+async function bulkDelete() {
+    const ids = Array.from(selectedAssets);
+
+    if (!ids.length) return;
+    if (!confirm("Удалить выбранные файлы ("+ids.length+")?")) return;
+
+    try {
+        for (const id of ids) {
+            const asset = getAsset(id);
+            if (asset) await deleteAssetData(asset);
+        }
+
+        selectedAssets.clear();
+        await refresh();
+        notify("Файлы удалены");
+
+    } catch (error) {
+        notify("Ошибка: "+error.message);
+    }
+}
+
+async function bulkMove() {
+    const ids = Array.from(selectedAssets);
+    if (!ids.length) return;
+
+    const available = folders.filter(folder =>
+        folder.category === "all" ||
+        ids.every(id => {
+            const asset = getAsset(id);
+            return asset && asset.type === folder.category;
+        })
     );
 
+    if (!available.length) {
+        notify("Нет подходящих папок для перемещения");
+        return;
+    }
+
+    const list = available.map((folder,index) =>
+        (index+1)+". "+folder.name
+    ).join("\n");
+
+    const answer = prompt(
+        "Введи номер папки:\n0 — корень\n"+list
+    );
+
+    if (answer === null) return;
+
+    const number = Number(answer);
+    if (!Number.isInteger(number) || number < 0 || number > available.length) {
+        notify("Неверный номер");
+        return;
+    }
+
+    const targetId = number === 0 ? null : available[number-1].id;
+
+    try {
+        for (const id of ids) {
+            const asset = getAsset(id);
+            if (!asset) continue;
+
+            if (targetId) {
+                const target = getFolder(targetId);
+
+                if (
+                    target.category !== "all" &&
+                    target.category !== asset.type
+                ) {
+                    throw new Error("Категория папки не совпадает с файлом");
+                }
+            }
+
+            const {error} = await db.from("assets")
+                .update({folder_id:targetId})
+                .eq("id",id)
+                .eq("user_id",currentUser.id);
+
+            if (error) throw error;
+        }
+
+        selectedAssets.clear();
+        await refresh();
+        notify("Файлы перемещены");
+
+    } catch (error) {
+        notify("Ошибка перемещения: "+error.message);
+    }
+}
+
+document.addEventListener("keydown",event => {
+    const tag = event.target.tagName;
+
+    if (["INPUT","TEXTAREA","SELECT"].includes(tag)) return;
+
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+        if (!document.getElementById("app").classList.contains("hidden")) {
+            event.preventDefault();
+            selectAll();
+        }
+    }
+
+    if (event.key === "Escape") {
+        clearSelection();
+        closeModal();
+    }
+
+    if (event.key === "Delete" && selectedAssets.size) {
+        bulkDelete();
+    }
+});
+
+/* =========================================
+   DRAG & DROP
+========================================= */
+
+function startDrag(event,kind,id) {
+    if (kind === "asset" && selectedAssets.has(id) && selectedAssets.size > 1) {
+        draggedItem = {
+            kind:"assets",
+            ids:Array.from(selectedAssets)
+        };
+    } else {
+        draggedItem = {kind,id};
+    }
+
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain","ClipLib");
     event.currentTarget.classList.add("dragging");
 }
 
@@ -1483,20 +1899,26 @@ async function moveFolder(id,targetId) {
 
     const target = targetId ? getFolder(targetId) : null;
 
-    if (target && target.category !== folder.category) {
-        notify("Папки должны находиться в одной категории");
+    if (
+        target &&
+        target.category !== "all" &&
+        target.category !== folder.category
+    ) {
+        notify("Категории папок не совпадают");
         return;
     }
 
-    const { error } = await db.from("folders")
+    const {error} = await db.from("folders")
         .update({parent_id:targetId})
         .eq("id",id)
         .eq("user_id",currentUser.id);
 
     if (error) {
-        notify("Ошибка перемещения: " + error.message);
+        notify(error.message);
         return;
     }
+
+    if (targetId) expandedFolders.add(targetId);
 
     await refresh();
 }
@@ -1507,22 +1929,42 @@ async function moveAsset(id,targetId) {
 
     const target = targetId ? getFolder(targetId) : null;
 
-    if (target && target.category !== asset.type) {
-        notify("Нельзя переместить файл в другую категорию");
+    if (
+        target &&
+        target.category !== "all" &&
+        target.category !== asset.type
+    ) {
+        notify("Тип файла не соответствует категории папки");
         return;
     }
 
-    const { error } = await db.from("assets")
+    const {error} = await db.from("assets")
         .update({folder_id:targetId})
         .eq("id",id)
         .eq("user_id",currentUser.id);
 
     if (error) {
-        notify("Ошибка перемещения: " + error.message);
+        notify(error.message);
         return;
     }
 
     await refresh();
+}
+
+async function dropItemOnFolder(item,targetFolder) {
+    if (item.kind === "folder") {
+        await moveFolder(item.id,targetFolder.id);
+    }
+
+    if (item.kind === "asset") {
+        await moveAsset(item.id,targetFolder.id);
+    }
+
+    if (item.kind === "assets") {
+        for (const id of item.ids) {
+            await moveAsset(id,targetFolder.id);
+        }
+    }
 }
 
 function bindFolderDrop(element,folder) {
@@ -1535,11 +1977,6 @@ function bindFolderDrop(element,folder) {
                 draggedItem.id === folder.id ||
                 isDescendant(folder.id,draggedItem.id)
             )
-        ) return;
-
-        if (
-            draggedItem.kind === "asset" &&
-            getAsset(draggedItem.id)?.type !== folder.category
         ) return;
 
         event.preventDefault();
@@ -1564,258 +2001,208 @@ function bindFolderDrop(element,folder) {
         const item = draggedItem;
         draggedItem = null;
 
-        if (item.kind === "folder") {
-            await moveFolder(item.id,folder.id);
-        } else {
-            await moveAsset(item.id,folder.id);
-        }
+        await dropItemOnFolder(item,folder);
     });
 }
 
-/* ==========================================
+/* =========================================
    PLAYER
-========================================== */
+========================================= */
 
 function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
 
-    const minutes = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-
-    return minutes + ":" + String(secs).padStart(2,"0");
+    return Math.floor(seconds/60)+":"+
+        String(Math.floor(seconds%60)).padStart(2,"0");
 }
 
-function playAsset(id) {
+async function playAsset(id) {
     const asset = getAsset(id);
     if (!asset) return;
 
     if (asset.type === "image") {
-        openAsset(id);
+        await openAsset(id);
         return;
     }
 
-    const container = document.getElementById("playerContainer");
+    try {
+        const url = await getAssetUrl(assetPath(asset));
+        const container = document.getElementById("playerContainer");
 
-    if (activePlayer) {
-        activePlayer.pause();
-        activePlayer.removeAttribute("src");
-        activePlayer.load();
-    }
-
-    container.innerHTML = "";
-
-    const media = document.createElement(
-        asset.type === "video" ? "video" : "audio"
-    );
-
-    media.controls = true;
-    media.preload = "metadata";
-    media.playsInline = true;
-    media.src = getAssetUrl(asset.file_path);
-
-    if (asset.type === "video") {
-        media.style.width = "100%";
-        media.style.maxHeight = "480px";
-    }
-
-    activePlayer = media;
-
-    const box = document.createElement("div");
-    box.className = "player";
-
-    const title = document.createElement("div");
-    title.className = "player-title";
-    title.textContent = asset.name;
-
-    const controls = document.createElement("div");
-    controls.className = "player-controls";
-
-    const back = document.createElement("button");
-    back.textContent = "−5 сек";
-    back.onclick = () => {
-        media.currentTime = Math.max(0,media.currentTime-5);
-    };
-
-    const forward = document.createElement("button");
-    forward.textContent = "+5 сек";
-    forward.onclick = () => {
-        media.currentTime = Math.min(
-            media.duration || Infinity,
-            media.currentTime+5
-        );
-    };
-
-    const speed = document.createElement("select");
-
-    [0.5,0.75,1,1.25,1.5,1.75,2].forEach(value => {
-        const option = document.createElement("option");
-
-        option.value = value;
-        option.textContent = value + "×";
-
-        if (value === 1) option.selected = true;
-
-        speed.appendChild(option);
-    });
-
-    speed.onchange = () => {
-        media.playbackRate = Number(speed.value);
-    };
-
-    const volume = document.createElement("input");
-
-    volume.type = "range";
-    volume.min = 0;
-    volume.max = 1;
-    volume.step = 0.01;
-    volume.value = 1;
-
-    volume.oninput = () => {
-        media.volume = Number(volume.value);
-    };
-
-    const time = document.createElement("span");
-    time.className = "player-time";
-    time.textContent = "0:00 / 0:00";
-
-    const progress = document.createElement("input");
-
-    progress.type = "range";
-    progress.min = 0;
-    progress.max = 1000;
-    progress.value = 0;
-    progress.className = "player-progress";
-
-    progress.oninput = () => {
-        if (Number.isFinite(media.duration)) {
-            media.currentTime =
-                media.duration * Number(progress.value) / 1000;
+        if (activePlayer) {
+            activePlayer.pause();
+            activePlayer.removeAttribute("src");
+            activePlayer.load();
         }
-    };
 
-    media.ontimeupdate = () => {
-        const duration = media.duration || 0;
+        container.innerHTML = "";
 
-        progress.value = duration
-            ? media.currentTime / duration * 1000
-            : 0;
+        const media = document.createElement(
+            asset.type === "video" ? "video" : "audio"
+        );
 
-        time.textContent =
-            formatTime(media.currentTime) +
-            " / " +
-            formatTime(duration);
-    };
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+        media.src = url;
 
-    controls.append(back,forward,speed,volume,time);
+        if (asset.type === "video") {
+            media.style.width = "100%";
+            media.style.maxHeight = "480px";
+        }
 
-    if (asset.type === "video") {
-        const fullscreen = document.createElement("button");
+        activePlayer = media;
 
-        fullscreen.textContent = "⛶ Полный экран";
+        const box = document.createElement("div");
+        box.className = "player";
 
-        fullscreen.onclick = async () => {
-            try {
-                if (document.fullscreenElement) {
-                    await document.exitFullscreen();
-                } else {
-                    await media.requestFullscreen();
-                }
-            } catch (error) {
-                console.warn(error);
+        const title = document.createElement("div");
+        title.className = "player-title";
+        title.textContent = asset.name;
+
+        const controls = document.createElement("div");
+        controls.className = "player-controls";
+
+        const back = document.createElement("button");
+        back.textContent = "−5 сек";
+        back.onclick = () => {
+            media.currentTime = Math.max(0,media.currentTime-5);
+        };
+
+        const forward = document.createElement("button");
+        forward.textContent = "+5 сек";
+        forward.onclick = () => {
+            media.currentTime = Math.min(
+                media.duration || Infinity,
+                media.currentTime+5
+            );
+        };
+
+        const speed = document.createElement("select");
+
+        [0.5,0.75,1,1.25,1.5,1.75,2].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value+"×";
+            if (value === 1) option.selected = true;
+            speed.appendChild(option);
+        });
+
+        speed.onchange = () => {
+            media.playbackRate = Number(speed.value);
+        };
+
+        const volume = document.createElement("input");
+        volume.type = "range";
+        volume.min = 0;
+        volume.max = 1;
+        volume.step = .01;
+        volume.value = 1;
+        volume.oninput = () => media.volume = Number(volume.value);
+
+        const time = document.createElement("span");
+        time.className = "player-time";
+
+        const progress = document.createElement("input");
+        progress.type = "range";
+        progress.min = 0;
+        progress.max = 1000;
+        progress.value = 0;
+        progress.className = "player-progress";
+
+        progress.oninput = () => {
+            if (Number.isFinite(media.duration)) {
+                media.currentTime =
+                    media.duration*Number(progress.value)/1000;
             }
         };
 
-        controls.appendChild(fullscreen);
+        media.ontimeupdate = () => {
+            const duration = media.duration || 0;
+
+            progress.value = duration
+                ? media.currentTime/duration*1000
+                : 0;
+
+            time.textContent =
+                formatTime(media.currentTime)+" / "+
+                formatTime(duration);
+        };
+
+        controls.append(back,forward,speed,volume,time);
+
+        if (asset.type === "video") {
+            const fullscreen = document.createElement("button");
+            fullscreen.textContent = "⛶ Полный экран";
+            fullscreen.onclick = () => media.requestFullscreen();
+            controls.appendChild(fullscreen);
+        }
+
+        box.append(title,media,progress,controls);
+        container.appendChild(box);
+
+        media.play().catch(() => {
+            notify("Нажми Play для воспроизведения");
+        });
+
+        container.scrollIntoView({
+            behavior:"smooth",
+            block:"nearest"
+        });
+
+    } catch (error) {
+        notify("Ошибка проигрывания: "+error.message);
     }
-
-    box.append(title,media,progress,controls);
-    container.appendChild(box);
-
-    media.play().catch(() => {
-        notify("Нажми Play для начала воспроизведения");
-    });
-
-    container.scrollIntoView({
-        behavior:"smooth",
-        block:"nearest"
-    });
 }
 
-document.addEventListener("keydown",event => {
-    const media = activePlayer;
-
-    if (!media || !media.isConnected) return;
-
-    if (
-        event.target.matches("input,textarea,select") ||
-        event.target.isContentEditable
-    ) return;
-
-    if (event.code === "Space") {
-        event.preventDefault();
-
-        if (media.paused) {
-            media.play().catch(console.warn);
-        } else {
-            media.pause();
-        }
-    }
-
-    if (event.code === "ArrowRight") {
-        media.currentTime = Math.min(
-            media.duration || Infinity,
-            media.currentTime+5
-        );
-    }
-
-    if (event.code === "ArrowLeft") {
-        media.currentTime = Math.max(0,media.currentTime-5);
-    }
-});
-
-/* ==========================================
+/* =========================================
    PREVIEW MODAL
-========================================== */
+========================================= */
 
-function openAsset(id) {
+async function openAsset(id) {
     const asset = getAsset(id);
     if (!asset) return;
 
-    const modal = document.getElementById("modal");
-    const body = document.getElementById("modalBody");
+    try {
+        const url = await getAssetUrl(assetPath(asset));
 
-    body.innerHTML = "";
+        const modal = document.getElementById("modal");
+        const body = document.getElementById("modalBody");
 
-    const title = document.createElement("h2");
-    title.textContent = asset.name;
-    body.appendChild(title);
+        body.innerHTML = "";
 
-    const url = getAssetUrl(asset.file_path);
+        const title = document.createElement("h2");
+        title.textContent = asset.name;
+        body.appendChild(title);
 
-    if (asset.type === "image") {
-        const image = document.createElement("img");
-        image.src = url;
-        image.alt = asset.name;
-        body.appendChild(image);
+        if (asset.type === "image") {
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = asset.name;
+            body.appendChild(image);
 
-    } else if (asset.type === "video") {
-        const video = document.createElement("video");
-        video.src = url;
-        video.controls = true;
-        video.autoplay = true;
-        video.style.width = "100%";
-        body.appendChild(video);
+        } else if (asset.type === "video") {
+            const video = document.createElement("video");
+            video.src = url;
+            video.controls = true;
+            video.autoplay = true;
+            video.style.width = "100%";
+            body.appendChild(video);
 
-    } else {
-        const audio = document.createElement("audio");
-        audio.src = url;
-        audio.controls = true;
-        audio.autoplay = true;
-        audio.style.width = "100%";
-        body.appendChild(audio);
+        } else {
+            const audio = document.createElement("audio");
+            audio.src = url;
+            audio.controls = true;
+            audio.autoplay = true;
+            audio.style.width = "100%";
+            body.appendChild(audio);
+        }
+
+        modal.classList.remove("hidden");
+
+    } catch (error) {
+        notify("Ошибка открытия: "+error.message);
     }
-
-    modal.classList.remove("hidden");
 }
 
 function closeModal() {
@@ -1823,35 +2210,200 @@ function closeModal() {
     document.getElementById("modalBody").innerHTML = "";
 }
 
-/* ==========================================
+/* =========================================
    RENDER
-========================================== */
+========================================= */
 
 function getVisibleFolders() {
     return folders.filter(folder => {
-        if ((folder.parent_id || null) !== currentFolder) return false;
+        if ((folder.parent_id || null) !== (currentFolder || null))
+            return false;
 
-        if (currentCategory === "all" || currentCategory === "folders") {
+        if (currentCategory === "all" || currentCategory === "folders")
             return true;
-        }
 
-        return folder.category === currentCategory;
+        return folder.category === "all" ||
+            folder.category === currentCategory;
     });
 }
 
-function getVisibleAssets() {
-    return assets.filter(asset => {
-        if ((asset.folder_id || null) !== currentFolder) return false;
+function renderFolderCard(folder) {
+    const card = document.createElement("div");
+    card.className = "folder-card";
+    card.draggable = true;
 
-        if (currentCategory === "folders") return false;
-        if (currentCategory === "all") return true;
+    const icon = document.createElement("span");
+    icon.className = "folder-icon";
+    icon.textContent = "▣";
 
-        return asset.type === currentCategory;
+    const name = document.createElement("span");
+    name.className = "folder-name";
+    name.textContent = folder.name;
+
+    const menu = document.createElement("button");
+    menu.className = "btn";
+    menu.textContent = "⋯";
+
+    menu.onclick = event => {
+        event.stopPropagation();
+
+        const choice = prompt(
+            "1 — Переименовать\n2 — Удалить"
+        );
+
+        if (choice === "1") renameFolder(folder.id);
+        if (choice === "2") deleteFolder(folder.id);
+    };
+
+    card.append(icon,name,menu);
+
+    card.onclick = event => {
+        if (event.target.closest("button")) return;
+        openFolder(folder.id);
+    };
+
+    card.addEventListener("dragstart",event =>
+        startDrag(event,"folder",folder.id)
+    );
+
+    card.addEventListener("dragend",finishDrag);
+
+    bindFolderDrop(card,folder);
+
+    return card;
+}
+
+function renderAssetCard(asset) {
+    const card = document.createElement("div");
+    card.className = "file-card";
+    card.dataset.id = asset.id;
+    card.draggable = true;
+
+    if (selectedAssets.has(asset.id)) {
+        card.classList.add("selected");
+    }
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "select-check";
+    check.checked = selectedAssets.has(asset.id);
+
+    check.onclick = event => {
+        event.stopPropagation();
+        handleCardSelection(event,asset.id);
+    };
+
+    card.appendChild(check);
+
+    const preview = document.createElement("div");
+    preview.className = "preview";
+
+    const icons = {
+        image:"▧",
+        video:"▷",
+        audio:"♫"
+    };
+
+    function showFallback() {
+        preview.innerHTML = "";
+
+        const fallback = document.createElement("span");
+        fallback.className = "file-icon";
+        fallback.textContent = icons[asset.type] || "▤";
+
+        preview.appendChild(fallback);
+    }
+
+    if (asset.thumbnail_path) {
+        const img = document.createElement("img");
+        img.alt = asset.name;
+        img.loading = "lazy";
+
+        preview.appendChild(img);
+
+        getAssetUrl(asset.thumbnail_path)
+            .then(url => {
+                if (img.isConnected) img.src = url;
+            })
+            .catch(error => {
+                console.warn("Thumbnail:",error);
+                showFallback();
+            });
+
+        img.onerror = showFallback;
+
+    } else {
+        showFallback();
+    }
+
+    preview.onclick = () => {
+        if (asset.type === "image") openAsset(asset.id);
+        else playAsset(asset.id);
+    };
+
+    const info = document.createElement("div");
+    info.className = "file-info";
+
+    const name = document.createElement("div");
+    name.className = "file-name";
+    name.textContent = asset.name;
+
+    const size = document.createElement("div");
+    size.className = "file-size";
+    size.textContent = formatSize(asset.size);
+
+    info.append(name,size);
+
+    const actions = document.createElement("div");
+    actions.className = "file-actions";
+
+    const play = document.createElement("button");
+    play.textContent = asset.type === "image" ? "Просмотр" : "▶";
+    play.onclick = () => {
+        if (asset.type === "image") openAsset(asset.id);
+        else playAsset(asset.id);
+    };
+
+    const download = document.createElement("button");
+    download.textContent = "↓";
+    download.title = "Скачать";
+    download.onclick = () => downloadAsset(asset.id);
+
+    const rename = document.createElement("button");
+    rename.textContent = "✎";
+    rename.title = "Переименовать";
+    rename.onclick = () => renameAsset(asset.id);
+
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.title = "Удалить";
+    remove.onclick = () => deleteAsset(asset.id);
+
+    actions.append(play,download,rename,remove);
+    card.append(preview,info,actions);
+
+    card.addEventListener("click",event => {
+        if (
+            event.target.closest("button") ||
+            event.target.closest(".preview") ||
+            event.target.closest(".select-check")
+        ) return;
+
+        handleCardSelection(event,asset.id);
     });
+
+    card.addEventListener("dragstart",event =>
+        startDrag(event,"asset",asset.id)
+    );
+
+    card.addEventListener("dragend",finishDrag);
+
+    return card;
 }
 
 function render() {
     renderBreadcrumbs();
+    renderFolderTree();
 
     const folderGrid = document.getElementById("folderGrid");
     const assetGrid = document.getElementById("assetGrid");
@@ -1863,167 +2415,37 @@ function render() {
     const visibleAssets = getVisibleAssets();
 
     document.getElementById("folderSection").style.display =
-        currentCategory === "folders" || currentCategory === "all"
+        currentCategory === "all" || currentCategory === "folders"
             ? ""
-            : "none";
+            : "";
 
     document.getElementById("assetSection").style.display =
         currentCategory === "folders" ? "none" : "";
 
     visibleFolders.forEach(folder => {
-        const card = document.createElement("div");
-
-        card.className = "folder-card";
-        card.draggable = true;
-
-        const icon = document.createElement("span");
-        icon.className = "folder-icon";
-        icon.textContent = "▣";
-
-        const name = document.createElement("span");
-        name.className = "folder-name";
-        name.textContent = folder.name;
-
-        const menu = document.createElement("button");
-        menu.className = "btn";
-        menu.textContent = "⋯";
-
-        menu.onclick = event => {
-            event.stopPropagation();
-
-            const choice = prompt(
-                "1 — Переименовать\n2 — Удалить"
-            );
-
-            if (choice === "1") renameFolder(folder.id);
-            if (choice === "2") deleteFolder(folder.id);
-        };
-
-        card.append(icon,name,menu);
-
-        card.onclick = event => {
-            if (event.target.closest("button")) return;
-            openFolder(folder.id);
-        };
-
-        card.addEventListener("dragstart",event => {
-            startDrag(event,"folder",folder.id);
-        });
-
-        card.addEventListener("dragend",finishDrag);
-
-        bindFolderDrop(card,folder);
-
-        folderGrid.appendChild(card);
+        folderGrid.appendChild(renderFolderCard(folder));
     });
 
     visibleAssets.forEach(asset => {
-        const card = document.createElement("div");
-        card.className = "file-card";
-        card.draggable = true;
-
-        const preview = document.createElement("div");
-        preview.className = "preview";
-
-        const icons = {
-            image:"▧",
-            video:"▷",
-            audio:"♫"
-        };
-
-        if (asset.thumbnail_path) {
-            const img = document.createElement("img");
-
-            img.src = getAssetUrl(asset.thumbnail_path);
-            img.alt = asset.name;
-            img.loading = "lazy";
-
-            img.onerror = () => {
-                preview.innerHTML = "";
-
-                const fallback = document.createElement("span");
-                fallback.className = "file-icon";
-                fallback.textContent = icons[asset.type] || "▤";
-
-                preview.appendChild(fallback);
-            };
-
-            preview.appendChild(img);
-
-        } else {
-            const fallback = document.createElement("span");
-            fallback.className = "file-icon";
-            fallback.textContent = icons[asset.type] || "▤";
-            preview.appendChild(fallback);
-        }
-
-        preview.onclick = () => {
-            if (asset.type === "image") openAsset(asset.id);
-            else playAsset(asset.id);
-        };
-
-        const info = document.createElement("div");
-        info.className = "file-info";
-
-        const name = document.createElement("div");
-        name.className = "file-name";
-        name.textContent = asset.name;
-
-        const size = document.createElement("div");
-        size.className = "file-size";
-        size.textContent = formatSize(asset.size);
-
-        info.append(name,size);
-
-        const actions = document.createElement("div");
-        actions.className = "file-actions";
-
-        const play = document.createElement("button");
-        play.textContent = asset.type === "image" ? "Просмотр" : "▶";
-        play.onclick = () => {
-            if (asset.type === "image") openAsset(asset.id);
-            else playAsset(asset.id);
-        };
-
-        const download = document.createElement("button");
-        download.textContent = "↓";
-        download.title = "Скачать";
-        download.onclick = () => downloadAsset(asset.id);
-
-        const rename = document.createElement("button");
-        rename.textContent = "✎";
-        rename.title = "Переименовать";
-        rename.onclick = () => renameAsset(asset.id);
-
-        const remove = document.createElement("button");
-        remove.textContent = "×";
-        remove.title = "Удалить";
-        remove.onclick = () => deleteAsset(asset.id);
-
-        actions.append(play,download,rename,remove);
-        card.append(preview,info,actions);
-
-        card.addEventListener("dragstart",event => {
-            startDrag(event,"asset",asset.id);
-        });
-
-        card.addEventListener("dragend",finishDrag);
-
-        assetGrid.appendChild(card);
+        assetGrid.appendChild(renderAssetCard(asset));
     });
 
     if (!visibleFolders.length) {
-        folderGrid.innerHTML = '<div class="empty">Нет папок</div>';
+        folderGrid.innerHTML =
+            '<div class="empty">Нет папок</div>';
     }
 
     if (!visibleAssets.length) {
-        assetGrid.innerHTML = '<div class="empty">Нет файлов</div>';
+        assetGrid.innerHTML =
+            '<div class="empty">Нет файлов</div>';
     }
+
+    updateSelectionUI();
 }
 
-/* ==========================================
+/* =========================================
    DROP ZONE
-========================================== */
+========================================= */
 
 const dropZone = document.getElementById("dropZone");
 
@@ -2056,30 +2478,41 @@ dropZone.addEventListener("drop",async event => {
 
     if (item.kind === "folder") {
         await moveFolder(item.id,null);
-    } else {
+    }
+
+    if (item.kind === "asset") {
         await moveAsset(item.id,null);
+    }
+
+    if (item.kind === "assets") {
+        for (const id of item.ids) {
+            await moveAsset(id,null);
+        }
     }
 });
 
-/* ==========================================
+/* =========================================
    FILE INPUT
-========================================== */
+========================================= */
 
-document.getElementById("fileInput").addEventListener("change",async event => {
-    await uploadFiles(event.target.files);
-    event.target.value = "";
-});
+document.getElementById("fileInput")
+    .addEventListener("change",async event => {
+        await uploadFiles(event.target.files);
+        event.target.value = "";
+    });
 
-/* ==========================================
+/* =========================================
    THEME
-========================================== */
+========================================= */
 
 function toggleTheme() {
     document.body.classList.toggle("light");
 
     localStorage.setItem(
         "cliplib-theme",
-        document.body.classList.contains("light") ? "light" : "dark"
+        document.body.classList.contains("light")
+            ? "light"
+            : "dark"
     );
 }
 
@@ -2087,13 +2520,12 @@ if (localStorage.getItem("cliplib-theme") === "light") {
     document.body.classList.add("light");
 }
 
-/* ==========================================
+/* =========================================
    START
-========================================== */
+========================================= */
 
 checkSession();
 
 </script>
-
 </body>
 </html>
