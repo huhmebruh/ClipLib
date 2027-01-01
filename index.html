@@ -726,22 +726,25 @@ function formatSize(bytes) {
 }
 
 function categoryOf(file) {
-    const type = file.type || "";
-
-    if (type.startsWith("image/")) return "image";
-    if (type.startsWith("video/")) return "video";
-    if (type.startsWith("audio/")) return "audio";
-
     const ext = file.name.split(".").pop().toLowerCase();
+    const type = (file.type || "").toLowerCase();
 
-    if (["png","jpg","jpeg","gif","webp","bmp","svg","avif"].includes(ext))
+    if (type.startsWith("image/") ||
+        ["png","jpg","jpeg","gif","webp","bmp","svg","avif"].includes(ext))
         return "image";
 
-    if (["mp4","webm","mov","mkv","avi","m4v"].includes(ext))
+    if (type.startsWith("video/") ||
+        ["mp4","webm","mov","mkv","avi","m4v"].includes(ext))
         return "video";
 
-    if (["mp3","wav","ogg","m4a","flac","aac"].includes(ext))
+    if (type.startsWith("audio/") ||
+        ["mp3","wav","ogg","m4a","flac","aac"].includes(ext))
         return "audio";
+
+    if (["pdf"].includes(ext)) return "pdf";
+
+    if (["txt","md","json","js","css","html","xml","csv"].includes(ext))
+        return "text";
 
     return "file";
 }
@@ -1266,7 +1269,7 @@ async function openPreview(id) {
     previewAsset = asset;
 
     const body = $("previewBody");
-    body.innerHTML = `<div class="empty">Загрузка предпросмотра...</div>`;
+    body.innerHTML = `<div class="empty">Загрузка...</div>`;
 
     try {
         const url = await getAssetUrl(asset);
@@ -1276,19 +1279,53 @@ async function openPreview(id) {
         let media = "";
 
         if (asset.category === "image") {
-            media = `<img src="${url}" alt="">`;
-        } else if (asset.category === "video") {
-            media = `<video id="previewPlayer" src="${url}" controls></video>`;
-        } else if (asset.category === "audio") {
+            media = `<img src="${url}" alt="Предпросмотр">`;
+        }
+        else if (asset.category === "video") {
+            media = `<video id="previewPlayer" src="${url}" controls playsinline></video>`;
+        }
+        else if (asset.category === "audio") {
             media = `<audio id="previewPlayer" src="${url}" controls></audio>`;
-        } else {
-            media = `<div>Предпросмотр недоступен</div>`;
+        }
+        else if (asset.category === "pdf") {
+            media = `<iframe src="${url}" style="width:100%;height:420px;border:0;background:white"></iframe>`;
+        }
+        else if (asset.category === "text") {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Не удалось загрузить текст.");
+
+            const text = await response.text();
+
+            media = `
+                <pre style="
+                    white-space:pre-wrap;
+                    overflow:auto;
+                    max-height:400px;
+                    background:#101114;
+                    padding:12px;
+                    border-radius:8px;
+                    overflow-wrap:anywhere;
+                ">${escapeHTML(text)}</pre>
+            `;
+        }
+        else {
+            media = `
+                <div style="text-align:center;padding:35px">
+                    <div style="font-size:55px">📄</div>
+                    <p>Для этого формата нет встроенного просмотра.</p>
+                    <button onclick="downloadAsset('${asset.id}')">
+                        Скачать файл
+                    </button>
+                </div>
+            `;
         }
 
         body.innerHTML = `
             <div class="preview-media">${media}</div>
 
-            <div class="preview-name">${escapeHTML(asset.name)}</div>
+            <div class="preview-name">
+                ${escapeHTML(asset.name)}
+            </div>
 
             <div class="preview-info">
                 Тип: ${escapeHTML(asset.mime_type || "Неизвестно")}<br>
@@ -1298,9 +1335,9 @@ async function openPreview(id) {
                     : "—"}
             </div>
 
-            ${asset.category === "video" || asset.category === "audio" ? `
+            ${["video","audio"].includes(asset.category) ? `
                 <div class="speed-control">
-                    <span>Скорость:</span>
+                    Скорость:
                     <select onchange="setPlaybackSpeed(this.value)">
                         <option value="0.5">0.5×</option>
                         <option value="0.75">0.75×</option>
@@ -1316,30 +1353,31 @@ async function openPreview(id) {
             <div class="preview-actions">
                 <button onclick="downloadAsset('${asset.id}')">↓ Скачать</button>
                 <button onclick="renameAsset('${asset.id}')">Переименовать</button>
-                <button onclick="deleteSingle('${asset.id}')" class="danger">Удалить</button>
+                <button class="danger" onclick="deleteSingle('${asset.id}')">Удалить</button>
             </div>
 
             ${asset.category === "video" ? `
-                <button onclick="convertMP4toMP3('${asset.id}')">
-                    MP4 → MP3
-                </button>
+                <button onclick="convertMP4toMP3('${asset.id}')">MP4 → MP3</button>
             ` : ""}
 
             ${asset.category === "image" ? `
-                <button onclick="removeBackground('${asset.id}')">
-                    Удалить фон изображения
-                </button>
+                <button onclick="removeBackground('${asset.id}')">Удалить фон</button>
             ` : ""}
         `;
 
     } catch (e) {
-        body.innerHTML = `<div class="empty">Ошибка предпросмотра: ${escapeHTML(e.message)}</div>`;
-    }
-}
+        console.error("Preview error:", e);
 
-function setPlaybackSpeed(value) {
-    const player = $("previewPlayer");
-    if (player) player.playbackRate = Number(value);
+        body.innerHTML = `
+            <div class="empty">
+                Ошибка предпросмотра
+                <br><br>
+                ${escapeHTML(e.message)}
+                <br><br>
+                <button onclick="downloadAsset('${asset.id}')">Скачать файл</button>
+            </div>
+        `;
+    }
 }
 
 /* =========================================
